@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>취업 에이전트 대시보드</title>
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--text:#161616;--muted:#5c5c5c;--line:#d8d8d8;--accent:#0b5fff;--accent2:#e8efff;--good:#0a7a3d;--warn:#8a5a00;--bad:#9c1c1c;--radius:14px}
+[data-theme="dark"]{--bg:#121212;--card:#1d1d1d;--text:#ececec;--muted:#b0b0b0;--line:#3a3a3a;--accent:#7aa8ff;--accent2:#22304d;--good:#6fd598;--warn:#ffcf6b;--bad:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 22px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:30px;margin:4px 0 6px;line-height:1.2}
+.sub{color:var(--muted);font-size:17px;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:52px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:700}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.active{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.theme{white-space:nowrap}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.big{font-size:42px;font-weight:800;line-height:1;margin:8px 0}
+.label{font-size:16px;color:var(--muted);font-weight:700}
+.progress{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:var(--accent)}
+.main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:19px;margin:18px 0 8px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{min-height:48px}
+.list{display:grid;gap:12px}
+.job{text-align:left;width:100%;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.job:hover{border-color:var(--accent)}
+.job b{font-size:19px;display:block}
+.job small{color:var(--muted);font-size:16px;display:block;margin-top:4px}
+.tag{display:inline-block;padding:6px 10px;border-radius:99px;font-size:15px;font-weight:800;white-space:nowrap}
+.tag.prog{background:#e6f4ec;color:var(--good)}
+.tag.wait{background:#fff3d6;color:var(--warn)}
+.tag.end{background:#f3e2e2;color:var(--bad)}
+[data-theme="dark"] .tag.wait{background:#3d2f00}
+[data-theme="dark"] .tag.end{background:#3d1a1a}
+[data-theme="dark"] .tag.prog{background:#123324}
+.queue label{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card);cursor:pointer;font-size:18px}
+.queue input{width:26px;height:26px;flex:none;margin-top:2px}
+.queue label.done{opacity:.65;text-decoration:line-through}
+ul{margin:8px 0;padding-left:20px}
+li{margin:7px 0}
+.muted{color:var(--muted)}
+form.add{display:grid;gap:10px;margin-top:12px}
+form.add input,form.add select,form.add textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px}
+textarea{min-height:110px;resize:vertical}
+/* Drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(560px,94vw);background:var(--card);border-left:1px solid var(--line);z-index:30;transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-12px 0 30px rgba(0,0,0,.18)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:16px 18px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;touch-action:none;cursor:grab}
+.drawer-head h2{font-size:24px;margin:0}
+.closeX{width:56px;height:56px;min-height:56px;font-size:28px;line-height:1;padding:0;flex:none}
+.handle{height:6px;width:64px;background:var(--line);border-radius:99px;margin:0 auto 10px}
+.drawer-body{padding:18px;overflow:auto}
+.drawer-body p{font-size:18px}
+.drawer-body label{font-weight:800;display:block;margin:16px 0 8px}
+.drawer-body textarea{width:100%;min-height:120px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.hint{font-size:15px;color:var(--muted)}
+@media(max-width:900px){
+  .wrap{padding:14px 14px 36px}
+  h1{font-size:26px}
+  .summary{grid-template-columns:1fr}
+  .main{grid-template-columns:1fr}
+  .big{font-size:36px}
+  .job{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>취업 에이전트 대시보드</h1>
+      <p class="sub">오늘 2026-12-11(금) · D19 · 100일 판정일 2026-12-15 (D-4)</p>
+    </div>
+    <button class="theme" id="themeBtn" type="button">다크 모드</button>
+  </header>
+
+  <section class="summary" aria-label="구직 요약">
+    <div class="card"><div class="label">누적 지원</div><div class="big">6 / 20건</div><div class="progress"><i style="width:30%"></i></div><p class="muted">목표 대비 30%</p></div>
+    <div class="card"><div class="label">서류 통과</div><div class="big">1 / 3건</div><div class="progress"><i style="width:33%"></i></div><p class="muted">목표 대비 33%</p></div>
+    <div class="card"><div class="label">면접 예정</div><div class="big">1건</div><p><b>한화시스템 1차 대면 PT 면접</b><br><span class="muted">12/09 서류 합격</span></p></div>
+  </section>
+
+  <div class="main">
+    <section>
+      <h2>지원 파이프라인</h2>
+      <div class="filters" role="group" aria-label="지원 상태 필터">
+        <button type="button" data-filter="all" class="active">전체</button>
+        <button type="button" data-filter="prog">진행</button>
+        <button type="button" data-filter="wait">대기</button>
+        <button type="button" data-filter="end">종료</button>
+      </div>
+      <div class="list" id="jobList"></div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>새 지원 건 추가</h2>
+        <form class="add" id="addForm">
+          <input id="fCompany" required placeholder="기업명 (예: OOO)">
+          <input id="fRole" required placeholder="직무 (예: PPT 디자이너)">
+          <select id="fStatus"><option value="wait">대기</option><option value="prog">진행</option><option value="end">종료</option></select>
+          <input id="fDate" placeholder="일자 (예: 12/11)">
+          <textarea id="fNote" placeholder="메모"></textarea>
+          <button class="primary" type="submit">추가하기</button>
+        </form>
+        <p class="hint">추가한 건은 이 브라우저에만 저장된다.</p>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card queue">
+        <h2>오늘 큐 · D19</h2>
+        <label id="q1Wrap"><input type="checkbox" id="q1"> <span><b>[제작] 한화시스템 1차 PT 구성</b><br><span class="muted">5분 · 5장 내외 PPT를 PDF로</span></span></label>
+        <label id="q2Wrap"><input type="checkbox" id="q2"> <span><b>[지원] 신규 공고 탐색 · 지원 2건</b><br><span class="muted">서울·경기(성남/안산)만, Figma 필수</span></span></label>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <h2>에이전트 운영 규칙</h2>
+        <h3>포지션</h3>
+        <p>프레젠테이션 · 입찰 제안서 · 브랜딩 · 워드프레스 / 아임웹<br><span class="muted">경력 15년 5개월</span></p>
+        <h3>공고 필터</h3>
+        <ul><li>서울 · 경기(성남 / 안산 출퇴근)</li><li>Figma 필수</li><li>하드코딩 퍼블리셔 제외</li></ul>
+        <h3>이력서 규칙</h3>
+        <ul><li>모듈형: 교체 블록 + 고정 마스터</li><li>제외: 직급명 · ‘시니어 디자이너’ · 사우회 회장 · 소액 수치 · 국방 SI 표현</li></ul>
+        <h3>자산</h3>
+        <ul><li>사람인 원본 (28646783)</li><li>포트폴리오 PDF (18.57MB)</li><li>김앤장 · 범용 모듈형 이력서</li></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="기업 상세">
+  <div class="drawer-head" id="drawerHead">
+    <div><div class="handle"></div><h2 id="dTitle">기업</h2><p class="muted" id="dMeta" style="margin:6px 0 0"></p></div>
+    <button class="closeX" id="closeBtn" type="button" aria-label="닫기">×</button>
+  </div>
+  <div class="drawer-body">
+    <p id="dBody"></p>
+    <label for="memo">공고 메모</label>
+    <textarea id="memo" placeholder="메모를 입력하세요"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveMemo" type="button">메모 저장</button><button id="clearMemo" type="button">지우기</button></div>
+    <p class="hint" id="memoSaved"></p>
+    <p class="hint">닫기: 드로어를 오른쪽 또는 아래로 스와이프하세요. X 버튼은 보조입니다.</p>
+  </div>
+</aside>
+
+<script>
+const baseJobs=[
+ {id:"hanwha",company:"한화시스템(방산)",role:"1차 대면 PT 면접",status:"prog",date:"12/09 서류 합격",body:"5분 · 5장 내외 PPT를 PDF로 준비한다. 보안유지서약서 · 영업비밀 체크리스트를 면접 D-2까지 한화인 제출한다. 신원조회 · 설문은 주말 마감이다. 일자 · 장소는 마이페이지 확인이 필요하다."},
+ {id:"kimjang",company:"김앤장",role:"프레젠테이션 작성 및 디자인",status:"wait",date:"12/05 접수 완료",body:"서류 결과 대기 중이다."},
+ {id:"geona",company:"건아정보기술㈜",role:"제안서 · 발표자료 PPT 정규직",status:"wait",date:"11/27 지원",body:"지원 완료. 서류 결과 대기 중이다."},
+ {id:"ieum",company:"이음커뮤니케이션",role:"편집 디자이너",status:"wait",date:"11/27 지원",body:"지원 완료. 서류 결과 대기 중이다."},
+ {id:"booster",company:"부스터스",role:"지원 완료",status:"wait",date:"지원 완료",body:"지원 완료. 서류 결과 대기 중이다."},
+ {id:"withculture",company:"위드컬처",role:"지원 완료",status:"wait",date:"지원 완료",body:"지원 완료. 서류 결과 대기 중이다."},
+ {id:"itnc",company:"㈜아이티앤씨",role:"지원 검토",status:"end",date:"11/26 이력서 열람",body:"참고 · 종료. 이력서 열람 기록이 있다."},
+ {id:"cuckoo",company:"쿠쿠전자",role:"불합격",status:"end",date:"11/30 불합격",body:"참고 · 종료. 불합격이다."},
+ {id:"seegene",company:"씨젠",role:"불합격",status:"end",date:"불합격",body:"참고 · 종료. 불합격이다."},
+ {id:"42dot",company:"포티투닷",role:"불합격",status:"end",date:"불합격",body:"참고 · 종료. 불합격이다."},
+ {id:"cj",company:"CJ올리브영",role:"불합격",status:"end",date:"불합격",body:"참고 · 종료. 불합격이다."}
+];
+let added=[];
+try{added=JSON.parse(localStorage.getItem("jobs_added")||"[]")}catch(e){added=[]}
+let jobs=[...baseJobs,...added];
+let filter="all";
+const statusLabel={prog:"진행",wait:"대기",end:"종료"};
+const list=document.getElementById("jobList");
+function render(){
+  list.innerHTML="";
+  jobs.filter(j=>filter==="all"||j.status===filter).forEach(j=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="job card";
+    b.innerHTML=`<span><b>${j.company}</b><small>${j.role} · ${j.date||""}</small></span><span class="tag ${j.status}">${statusLabel[j.status]}</span>`;
+    b.onclick=()=>openDrawer(j);
+    list.appendChild(b);
+  });
+  if(!list.children.length) list.innerHTML="<p class='muted'>해당 상태의 건이 없습니다.</p>";
+}
+document.querySelectorAll(".filters button").forEach(btn=>{
+  btn.onclick=()=>{filter=btn.dataset.filter;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x===btn));render();}
+});
+render();
+
+// Theme
+const themeBtn=document.getElementById("themeBtn");
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("theme",t);themeBtn.textContent=t==="dark"?"라이트 모드":"다크 모드";}
+setTheme(localStorage.getItem("theme")||"light");
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+
+// Today queue
+["q1","q2"].forEach(id=>{
+  const el=document.getElementById(id);
+  el.checked=localStorage.getItem("queue_"+id)==="1";
+  el.closest("label").classList.toggle("done",el.checked);
+  el.onchange=()=>{localStorage.setItem("queue_"+id,el.checked?"1":"0");el.closest("label").classList.toggle("done",el.checked);}
+});
+
+// Drawer
+const drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay"),memo=document.getElementById("memo");
+let current=null;
+function openDrawer(j){
+  current=j;
+  document.getElementById("dTitle").textContent=j.company;
+  document.getElementById("dMeta").textContent=j.role+" · "+(j.date||"");
+  document.getElementById("dBody").textContent=j.body||"";
+  memo.value=localStorage.getItem("memo_"+j.id)||"";
+  document.getElementById("memoSaved").textContent="";
+  drawer.classList.add("open");overlay.classList.add("open");
+}
+function closeDrawer(){drawer.classList.remove("open");overlay.classList.remove("open");drawer.style.transform="";}
+document.getElementById("closeBtn").onclick=closeDrawer;
+overlay.onclick=closeDrawer;
+document.getElementById("saveMemo").onclick=()=>{if(!current)return;localStorage.setItem("memo_"+current.id,memo.value);document.getElementById("memoSaved").textContent="저장됨";};
+document.getElementById("clearMemo").onclick=()=>{if(!current)return;memo.value="";localStorage.removeItem("memo_"+current.id);document.getElementById("memoSaved").textContent="지워짐";};
+
+// Swipe to close: drag right or down
+const head=document.getElementById("drawerHead");
+let sx=0,sy=0,drag=false;
+head.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;drag=true;head.setPointerCapture(e.pointerId);drawer.style.transition="none";});
+head.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(dx>0||dy>0) drawer.style.transform=`translate(${Math.max(0,dx)}px, ${Math.max(0,dy)}px)`;
+});
+head.addEventListener("pointerup",e=>{
+  if(!drag)return; drag=false; drawer.style.transition="";
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(dx>80||dy>80) closeDrawer(); else drawer.style.transform="";
+});
+drawer.addEventListener("touchmove",e=>{},{passive:true});
+
+// Add job
+document.getElementById("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const company=document.getElementById("fCompany").value.trim();
+  const role=document.getElementById("fRole").value.trim();
+  if(!company||!role) return;
+  const j={id:"added_"+Date.now(),company,role,status:document.getElementById("fStatus").value,date:document.getElementById("fDate").value.trim(),body:document.getElementById("fNote").value.trim()};
+  jobs.push(j); added.push(j);
+  localStorage.setItem("jobs_added",JSON.stringify(added));
+  e.target.reset(); render();
+});
+</script>
+</body>
+</html>

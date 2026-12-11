@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>취업 에이전트 대시보드 · 3안 비교</title>
+<style>
+  :root{
+    --bg:#0F1214; --panel:#171B1E; --line:#2A3136; --text:#E9EDEF; --muted:#98A2A9; --accent:#FFB020;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.55}
+  .wrap{max-width:1200px;margin:0 auto;padding:56px 28px 80px}
+  h1{font-size:34px;line-height:1.25;margin:0 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:17px;margin:0 0 8px}
+  .meta{color:#6E7880;font-size:15px;margin:0 0 40px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  a.card{
+    display:flex;flex-direction:column;gap:14px;padding:26px;border:1px solid var(--line);border-radius:14px;
+    background:var(--panel);color:inherit;text-decoration:none;
+  }
+  a.card:hover{border-color:var(--accent)}
+  .who{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .who b{font-size:22px;letter-spacing:-.01em}
+  .badge{font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .concept{font-size:18px;font-weight:700;line-height:1.4;margin:0}
+  .desc{font-size:15.5px;color:var(--muted);margin:0}
+  ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
+  li{font-size:15px;color:#C3CBD1;padding-left:14px;position:relative}
+  li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .open{margin-top:auto;font-weight:750;color:var(--accent);font-size:16px}
+  .note{margin-top:44px;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .note h2{font-size:19px;margin:0 0 10px}
+  .note p{margin:0 0 8px;color:var(--muted);font-size:15.5px}
+  .note b{color:var(--text)}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}.wrap{padding:32px 18px 56px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>취업 에이전트 대시보드 · 3안 비교</h1>
+  <p class="sub">같은 데이터·같은 UX 전제(스와이프 닫기, 큰 글씨·큰 버튼, 라이트/다크, PC 1280~1440 최적화)를 세 AI가 각자의 방식으로 설계했습니다.</p>
+  <p class="meta">기준일 2026-12-11(금) · D19 · 판정일 2026-12-15</p>
+
+  <div class="grid">
+    <a class="card" href="gemini.html">
+      <div class="who"><b>Gemini 안</b><span class="badge">개념 A</span></div>
+      <p class="concept">무장식 실무형 관제 보드</p>
+      <p class="desc">중립 회색 그리드와 고대비 타이포로 소음을 덜어낸 보드. 라이트 기본.</p>
+      <ul>
+        <li>KPI 4칸 + 1.65 : 1 파이프라인·작업 2열</li>
+        <li>상태 배지를 카드 상단에 고정, 진행 건만 좌측 강조선</li>
+        <li>우측 드로어(오른쪽·아래 스와이프), 새 지원 건 모달</li>
+        <li>표준 16px 본문, tabular 숫자, 저채도 팔레트</li>
+      </ul>
+      <span class="open">gemini.html 열기 →</span>
+    </a>
+
+    <a class="card" href="muse.html">
+      <div class="who"><b>Muse 안</b><span class="badge">개념 B</span></div>
+      <p class="concept">요약 카드 + 카드형 파이프라인</p>
+      <p class="desc">상단 3개 요약 카드로 목표 대비를 먼저 보여주고, 지원 건을 큰 카드로 읽는 구조. 라이트 기본.</p>
+      <ul>
+        <li>요약 3카드(누적·서류·면접) + 진행률 바</li>
+        <li>카드 리스트형 파이프라인, 상태 알약 배지</li>
+        <li>오른쪽 드로어에 메모 저장·삭제</li>
+        <li>본문 17px, 버튼 최소 52px, 따뜻한 회색 바탕</li>
+      </ul>
+      <span class="open">muse.html 열기 →</span>
+    </a>
+
+    <a class="card" href="pickle.html">
+      <div class="who"><b>Pickle 안</b><span class="badge">개념 C</span></div>
+      <p class="concept">판정 콘솔 — 오늘 결정만 남긴 화면</p>
+      <p class="desc">"무엇을 먼저 끝내야 판정에 닿는가"를 첫 줄에 계산해 보여주는 액션 중심 콘솔. 다크 기본.</p>
+      <ul>
+        <li>판정 스트립: D-4 · 부족분 14건·2건 · 하루 3.5건 페이스</li>
+        <li>시간 예산이 붙은 실행 큐 + 마감 타임라인</li>
+        <li>표 기반 파이프라인, 행 클릭 → 하단 시트</li>
+        <li>키보드 1~4·N·T, 메모·상태 전환 즉시 저장</li>
+      </ul>
+      <span class="open">pickle.html 열기 →</span>
+    </a>
+  </div>
+
+  <div class="note">
+    <h2>읽는 법</h2>
+    <p><b>공통</b> — 미사여구·감정어 없음, 템플릿 잔여물 없음, 외부 CDN·웹폰트 요청 없음(단일 파일), 민감 개인정보 없음(전화번호·집주소·생계 금액 미포함). 데이터는 2026-12-11 기준 실제 구직 현황만 사용했습니다.</p>
+    <p><b>차이</b> — Gemini와 Muse는 "요약 → 파이프라인 + 작업 패널"이라는 같은 골격을 각자 다르게 다듬었고, Pickle은 골격 자체를 판정·실행 중심으로 바꿨습니다. 세 안 모두 상세는 스와이프로 닫힙니다.</p>
+  </div>
+</div>
+</body>
+</html>
