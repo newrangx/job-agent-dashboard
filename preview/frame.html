@@ -11,8 +11,12 @@
 <body>
 <iframe id="f" src="../gemini.html" title="preview"></iframe>
 <script>
-  const p=new URLSearchParams(location.search).get('src');
+  const q=new URLSearchParams(location.search);
+  const p=q.get('src');
+  const w=q.get('w'), h=q.get('h');
   if(p) document.getElementById('f').src='../'+p;
+  if(w) document.getElementById('f').style.width=w+'px';
+  if(h) document.getElementById('f').style.height=h+'px';
 </script>
 </body>
 </html>
