@@ -316,7 +316,7 @@
   .stable-chip.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
   .chip{cursor:pointer}
   .stable-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:6px 20px 18px}
-  .stable-card{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+  .stable-card{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
   .stable-card:hover{border-color:var(--line2)}
   .stable-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .sc-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -325,8 +325,8 @@
   .sc-title{font-size:15px;color:var(--muted);line-height:1.45;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .sc-meta{font-size:14px;color:var(--muted);margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .sc-meta b{font-family:var(--mono);color:var(--accent);font-size:16px}
-  .sc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
-  .sc-stage{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+  .sc-stage{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .sc-share{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;font-size:13px;font-weight:750;color:var(--muted);cursor:pointer;white-space:nowrap}
   .sc-share:hover{border-color:var(--accent);color:var(--accent)}
   .jbadges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
