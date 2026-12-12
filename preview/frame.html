@@ -17,6 +17,8 @@
   if(p) document.getElementById('f').src='../'+p;
   if(w) document.getElementById('f').style.width=w+'px';
   if(h) document.getElementById('f').style.height=h+'px';
+  const y=q.get('y');
+  if(y) document.getElementById('f').onload=function(){ this.contentWindow.scrollTo(0,+y); };
 </script>
 </body>
 </html>
