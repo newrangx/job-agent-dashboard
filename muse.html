@@ -276,12 +276,16 @@ textarea{min-height:110px;resize:vertical}
       '</div>';
   }
 
+  function shortDate(d) {
+    var m = String(d).match(/\d{4}-(\d{2})-(\d{2})/);
+    return m ? m[1] + '-' + m[2] : String(d);
+  }
   function card(r, extraCls) {
     return '<button type="button" class="rec-card ' + (extraCls || '') + '" data-rec="' + esc(r.id) + '">' +
       '<span class="rc-head"><b>' + esc(r.co) + '</b><em class="rc-dday">' + esc(r.dday) + '</em></span>' +
       '<span class="rc-title">' + esc(r.title) + '</span>' +
       '<span class="rc-foot"><span class="rc-min">' + esc(r.min) + '분</span>' +
-      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(r.deadline.split(' ')[0]) + ' 마감</span></span>' +
+      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + ' 마감</span></span>' +
       '</button>';
   }
 
