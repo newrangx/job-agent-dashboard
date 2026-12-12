@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="pickle" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지원 진행상황 · 취업 에이전트</title>
+<style>
+  html[data-v="pickle"]{
+    --bg:#0E1113; --panel:#151A1D; --panel2:#1B2125; --line:#293036; --line2:#3B444B;
+    --text:#E9EDEF; --muted:#9AA4AB; --dim:#737E86; --accent:#FFB020; --accent-ink:#161009;
+    --ok:#37C48D; --danger:#FF6155; --info:#79A9FF; --warn:#FFB020;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius:12px;
+  }
+  html[data-v="pickle"][data-theme="light"]{
+    --bg:#F2F4F5; --panel:#FFFFFF; --panel2:#F7F8F9; --line:#DFE4E7; --line2:#C9D0D5;
+    --text:#11181D; --muted:#5B666E; --dim:#7C878F; --accent:#C77800; --accent-ink:#FFFFFF;
+    --ok:#12805C; --danger:#C22A1F; --info:#2563C9; --warn:#C77800;
+  }
+  html[data-v="gemini"]{
+    --bg:#F4F5F7; --panel:#FFFFFF; --panel2:#EAECEF; --line:#D1D5DB; --line2:#9CA3AF;
+    --text:#111827; --muted:#6B7280; --dim:#9CA3AF; --accent:#1D4ED8; --accent-ink:#FFFFFF;
+    --ok:#15803D; --danger:#B91C1C; --info:#1D4ED8; --warn:#B45309;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius:10px;
+  }
+  html[data-v="gemini"][data-theme="dark"]{
+    --bg:#111315; --panel:#1A1D21; --panel2:#24282E; --line:#323741; --line2:#4B5563;
+    --text:#F3F4F6; --muted:#9CA3AF; --dim:#6B7280; --accent:#60A5FA; --accent-ink:#0B1220;
+    --ok:#4ADE80; --danger:#F87171; --info:#60A5FA; --warn:#FBBF24;
+  }
+  html[data-v="muse"]{
+    --bg:#f4f4f2; --panel:#fff; --panel2:#eef0f4; --line:#d8d8d8; --line2:#b9b9b9;
+    --text:#161616; --muted:#5c5c5c; --dim:#8a8a8a; --accent:#0b5fff; --accent-ink:#fff;
+    --ok:#0a7a3d; --danger:#9c1c1c; --info:#0b5fff; --warn:#8a5a00;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Malgun Gothic",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius:14px;
+  }
+  html[data-v="muse"][data-theme="dark"]{
+    --bg:#121212; --panel:#1d1d1d; --panel2:#252525; --line:#3a3a3a; --line2:#555;
+    --text:#ececec; --muted:#b0b0b0; --dim:#8a8a8a; --accent:#7aa8ff; --accent-ink:#0b1220;
+    --ok:#6fd598; --danger:#ff8a8a; --info:#7aa8ff; --warn:#ffcf6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,p,ul{margin:0;padding:0}
+  ul{list-style:none}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .bar .left{display:flex;align-items:center;gap:12px;min-width:0}
+  .bar h1{font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .bar .sub{font-size:13.5px;color:var(--muted);font-family:var(--mono)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:var(--radius);border:1px solid var(--line2);background:var(--panel);color:var(--text);font-weight:750;font-size:15px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn-accent:hover{opacity:.9;color:var(--accent-ink)}
+  main{max-width:1180px;margin:0 auto;padding:22px 24px 64px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .kpi .k{font-size:13.5px;color:var(--muted);font-weight:700}
+  .kpi .v{font-family:var(--mono);font-size:34px;font-weight:800;line-height:1.15;margin-top:4px;letter-spacing:-.02em}
+  .kpi .s{font-size:13px;color:var(--muted);margin-top:4px}
+  .kpi.dday .v{color:var(--accent)}
+  .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .p-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .p-head h2{font-size:18px;font-weight:800}
+  .p-head .meta{font-size:13.5px;color:var(--muted);font-family:var(--mono)}
+  .todo{padding:6px 0}
+  .todo li{display:flex;align-items:flex-start;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .todo li:last-child{border-bottom:0}
+  .todo li.done .t{text-decoration:line-through;opacity:.5}
+  .chk{width:34px;height:34px;min-width:34px;border-radius:8px;border:2px solid var(--line2);background:var(--panel2);display:grid;place-items:center;margin-top:1px}
+  .chk svg{width:19px;height:19px;fill:none;stroke:var(--accent-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .todo li.done .chk{background:var(--ok);border-color:var(--ok)}
+  .todo li.done .chk svg{opacity:1}
+  .todo .t{font-size:15.5px;font-weight:650}
+  .todo .w{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .todo .min{margin-left:auto;font-family:var(--mono);font-size:13.5px;color:var(--muted);white-space:nowrap}
+  .dead{padding:6px 0}
+  .dead li{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .dead li:last-child{border-bottom:0}
+  .dead .d{font-family:var(--mono);font-size:13px;font-weight:800;min-width:64px;height:32px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);white-space:nowrap}
+  .dead .d.hot{color:var(--danger);border-color:var(--danger)}
+  .dead .d.warm{color:var(--warn);border-color:var(--warn)}
+  .dead b{font-size:15.5px}
+  .dead p{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .pipe{margin-top:14px}
+  .pipe-row{border-bottom:1px solid var(--line)}
+  .pipe-row:last-child{border-bottom:0}
+  .pipe-row summary{display:grid;grid-template-columns:minmax(0,1.25fr) 100px 92px minmax(0,1fr);gap:12px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+  .pipe-row summary::-webkit-details-marker{display:none}
+  .pipe-row summary:hover{background:var(--panel2)}
+  .pipe-row .co{font-weight:750;font-size:16px}
+  .pipe-row .co small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:1px}
+  .pipe-row .st{font-size:13px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid currentColor;text-align:center;white-space:nowrap}
+  .st.prog{color:var(--ok)} .st.wait{color:var(--warn)} .st.end{color:var(--muted)} .st.info{color:var(--info)}
+  .pipe-row .dist{font-family:var(--mono);font-size:14px;color:var(--muted);text-align:right;white-space:nowrap}
+  .pipe-row .next{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pipe-body{padding:2px 18px 16px;font-size:14.5px;color:var(--muted);line-height:1.6}
+  .pipe-body b{color:var(--text)}
+  .foot{margin-top:18px;font-size:13.5px;color:var(--dim);line-height:1.6}
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols{grid-template-columns:1fr}
+    .pipe-row summary{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+    .pipe-row .dist{text-align:left}
+    .pipe-row .next{grid-column:1/-1}
+  }
+  @media (max-width:600px){
+    main{padding:16px 16px 52px}
+    .bar{padding:12px 16px}
+    .bar h1{font-size:18px}
+    .kpi .v{font-size:28px}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="left">
+    <a class="btn" id="backLink" href="pickle.html">← 공고 목록</a>
+    <div>
+      <h1>지원 진행상황</h1>
+      <div class="sub">2026-12-13(일) 기준 · 판정 2026-12-15</div>
+    </div>
+  </div>
+  <button class="btn" id="btnTheme" type="button">라이트</button>
+</header>
+
+<main>
+  <section class="kpis" aria-label="요약">
+    <div class="kpi dday"><div class="k">100일 판정까지</div><div class="v" id="dDay">D-2</div><div class="s">2026-12-15(화)</div></div>
+    <div class="kpi"><div class="k">누적 지원 · 목표 20</div><div class="v">6 / 20</div><div class="s">남은 14건</div></div>
+    <div class="kpi"><div class="k">서류 통과 · 목표 3</div><div class="v">1 / 3</div><div class="s">한화시스템(방산)</div></div>
+    <div class="kpi"><div class="k">면접 예정</div><div class="v">1</div><div class="s">한화시스템 1차 대면 PT</div></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="오늘 할 일">
+      <div class="p-head"><h2>할 일</h2><span class="meta" id="todoMeta"></span></div>
+      <ul class="todo" id="todo"></ul>
+    </section>
+
+    <section class="panel" aria-label="마감과 일정">
+      <div class="p-head"><h2>마감·일정</h2><span class="meta">한화시스템</span></div>
+      <ul class="dead">
+        <li><span class="d hot">오늘</span><div><b>신원진술서·관련 설문</b><p>메일 안내 기준 ‘금주 주말’ 마감 — 국방부·모아폼 링크</p></div></li>
+        <li><span class="d warm">12/14</span><div><b>10:00 전화 알림 · 10:30 역량검사</b><p>한화인 안내 일정</p></div></li>
+        <li><span class="d">면접 D-2</span><div><b>PT 5장·보안유지서약서·영업비밀 체크리스트</b><p>PDF로 한화인 마이페이지 제출</p></div></li>
+        <li><span class="d">미확인</span><div><b>면접 일자·장소</b><p>한화인 마이페이지에서 확인 필요</p></div></li>
+        <li><span class="d">12/15</span><div><b>100일 1차 판정</b><p>목표 누적 20건 · 서류 3건</p></div></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="panel pipe" aria-label="지원 파이프라인">
+    <div class="p-head"><h2>지원 파이프라인</h2><span class="meta">8곳 · 행을 누르면 상세</span></div>
+    <div id="pipeList"></div>
+  </section>
+
+  <p class="foot">근거: 2026-12-05 김앤장 접수 확인 메일, 2026-12-09 한화인 서류 합격·면접 안내 메일, 2026-12-13 아침 스캔(신원진술서·설문 주말 마감, 12/14 역량검사), 11/27~11/30 지원·불합격 통보. 소요 시간은 Google Maps 대중교통 2026-12-13 07:00 출발 편도 기준.</p>
+</main>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var v = q.get('v');
+  if (!['pickle', 'gemini', 'muse'].includes(v)) {
+    try { v = localStorage.getItem('job_agent_variant') || 'pickle'; } catch (e) { v = 'pickle'; }
+  }
+  document.documentElement.setAttribute('data-v', v);
+  var back = { pickle: 'pickle.html', gemini: 'gemini.html', muse: 'muse.html' };
+  document.getElementById('backLink').href = back[v] || 'index.html';
+  document.getElementById('backLink').textContent = '← ' + (v === 'gemini' ? '제미나이' : v === 'muse' ? '뮤즈' : '피클') + ' 안 공고 목록';
+
+  var themeBtn = document.getElementById('btnTheme');
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '라이트' : '다크';
+    try { localStorage.setItem('job_agent_theme', t); } catch (e) {}
+  }
+  var saved = v === 'pickle' ? 'dark' : 'light';
+  try { saved = localStorage.getItem('job_agent_theme') || saved; } catch (e) {}
+  setTheme(saved);
+  themeBtn.onclick = function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); };
+
+  var TODOS = [
+    { id: 't1', t: '[제작] 한화시스템 1차 PT 구성', w: '5분 분량 · 5장 내외 PPT → PDF', min: 60 },
+    { id: 't2', t: '[제출] 보안유지서약서·영업비밀 체크리스트 PDF', w: '면접 D-2까지 한화인 마이페이지 업로드', min: 30 },
+    { id: 't3', t: '[확인] 한화인 마이페이지에서 면접 일자·장소 확인', w: 'PT 준비 일정이 여기에 걸림', min: 10 },
+    { id: 't4', t: '[마감] 신원진술서·관련 설문 제출', w: '국방부·모아폼 — 오늘(12/13) 주말 마감', min: 30 },
+    { id: 't5', t: '[일정] 12/14 10:00 전화 알림 · 10:30 역량검사', w: '한화인 안내', min: 60 },
+    { id: 't6', t: '[지원] 안정권 기업 1건 지원', w: '온투원(01/01) 또는 대웅개발(01/31)', min: 60 }
+  ];
+  function state() { try { return JSON.parse(localStorage.getItem('job_agent_status_todo') || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem('job_agent_status_todo', JSON.stringify(s)); } catch (e) {} }
+  function renderTodo() {
+    var s = state(), left = 0;
+    document.getElementById('todo').innerHTML = TODOS.map(function (t) {
+      var done = !!s[t.id]; if (!done) left += t.min;
+      return '<li class="' + (done ? 'done' : '') + '">' +
+        '<button class="chk" data-t="' + t.id + '" aria-pressed="' + done + '" aria-label="' + t.t + ' 완료 처리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
+        '<div><div class="t">' + t.t + '</div><div class="w">' + t.w + '</div></div>' +
+        '<span class="min">' + t.min + '분</span></li>';
+    }).join('');
+    var doneN = TODOS.filter(function (t) { return s[t.id]; }).length;
+    document.getElementById('todoMeta').textContent = doneN + '/' + TODOS.length + ' 완료 · 남은 약 ' + left + '분';
+    Array.prototype.forEach.call(document.querySelectorAll('#todo [data-t]'), function (b) {
+      b.onclick = function () {
+        var st = state(); st[b.getAttribute('data-t')] = !st[b.getAttribute('data-t')]; save(st); renderTodo();
+      };
+    });
+  }
+  renderTodo();
+
+  var PIPE = [
+    { co: '한화시스템(방산)', role: '1차 대면 PT 면접 · 계약직', st: 'prog', label: '면접 예정', dist: '48분', date: '12/09 서류 합격', next: 'PT·서약서 D-2, 역량검사 12/14', body: '5분·5장 내외 PPT를 PDF로 제출. 보안유지서약서·영업비밀 체크리스트를 면접 D-2까지 한화인에 올리고, 신원진술서·설문은 12/13까지, 12/14 10:30 역량검사. 면접 일자·장소는 마이페이지 확인 필요. 고용형태는 계약직(사람인 공고 기준).' },
+    { co: '김앤장 법률사무소', role: '프레젠테이션 작성 및 디자인', st: 'wait', label: '결과 대기', dist: '81분', date: '12/05 접수', next: '서류 결과 대기', body: '12/05 접수 완료, 접수 확인 메일 수신. 대형 법무법인. 고용형태는 마감된 원문 기준으로 확인하지 못했다.' },
+    { co: '건아정보기술㈜', role: '제안서·발표자료 PPT 정규직', st: 'wait', label: '결과 대기', dist: '47분', date: '11/27 지원', next: '서류 결과 대기', body: '11/27 지원. 제안서·발표자료 PPT 정규직. 결과 통보 대기.' },
+    { co: '이음커뮤니케이션', role: '편집 디자이너', st: 'wait', label: '결과 대기', dist: '미확인', date: '11/27 지원', next: '서류 결과 대기', body: '11/27 지원. 편집 디자이너. 동명 회사가 여러 곳이라 근무지를 특정하지 못했다.' },
+    { co: '부스터스', role: '지원 완료', st: 'wait', label: '결과 대기', dist: '52분', date: '지원 완료', next: '제출 여부·결과 확인', body: '지원 완료 처리. 제출 확인 메일은 확인되지 않아 결과 통보를 기다린다.' },
+    { co: '위드컬처', role: '지원 완료', st: 'wait', label: '결과 대기', dist: '61분', date: '지원 완료', next: '제출 여부·결과 확인', body: '지원 완료 처리. 제출 확인 메일은 확인되지 않아 결과 통보를 기다린다.' },
+    { co: '㈜아이티앤씨', role: '제안서 디자인 인력 모집', st: 'info', label: '검토', dist: '55분', date: '11/26 이력서 열람', next: '지원 여부 결정', body: '11/26 이력서 열람. 지원 여부 미정. 마감·조건 재확인 필요.' },
+    { co: '쿠쿠전자', role: '4분기 정기채용', st: 'end', label: '불합격', dist: '91분', date: '11/30 불합격', next: '종료', body: '11/30 서류 불합격. 지원자 2,500명 이상. 집에서 91분으로 거리 기준도 초과.' }
+  ];
+  document.getElementById('pipeList').innerHTML = PIPE.map(function (p, i) {
+    return '<details class="pipe-row"><summary>' +
+      '<span class="co">' + p.co + '<small>' + p.role + '</small></span>' +
+      '<span class="st ' + p.st + '">' + p.label + '</span>' +
+      '<span class="dist">' + p.dist + '</span>' +
+      '<span class="next">' + p.date + ' · ' + p.next + '</span>' +
+      '</summary><div class="pipe-body">' + p.body + '</div></details>';
+  }).join('');
+
+  var days = Math.round((new Date(2026, 11, 15) - new Date()) / 86400000);
+  var el = document.getElementById('dDay');
+  if (days > 0) el.textContent = 'D-' + days;
+  else if (days === 0) el.textContent = 'D-Day';
+  else el.textContent = '판정 지남';
+})();
+</script>
+</body>
+</html>

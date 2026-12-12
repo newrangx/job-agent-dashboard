@@ -1,6 +1,6 @@
-/* 추천 공고 렌더링 공용 모듈 — 세 안이 같은 데이터·같은 문구를 쓴다 */
+/* 안정권 기업·추천 공고 렌더링 공용 모듈 — 세 안이 같은 데이터·같은 배지·같은 공유 문구를 쓴다 */
 (function () {
-  var R = window.REC_DATA || { recs: [], excluded: [], pipeline: {} };
+  var R = window.REC_DATA || { recs: [], stable: [], excluded: [], pipeline: {} };
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -21,10 +21,12 @@
   }
   function move(r) {
     var legs = (r.route || []).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
+    var meta = '집에서 편도';
+    if (r.km) meta += ' · ' + esc(r.km) + 'km';
+    if (r.dep && r.arr) meta += ' · ' + esc(r.dep) + ' 출발 → ' + esc(r.arr) + ' 도착';
     return '<section class="rec-move">' +
       '<div class="move-top"><span class="move-min">' + esc(r.min) + '<i>분</i></span>' +
-      '<span class="move-meta">집에서 편도 · ' + esc(r.km) + 'km · ' + esc(r.dep) + ' 출발 → ' + esc(r.arr) + ' 도착<br>' +
-      '대중교통, 2026-12-12 기준 추정</span></div>' +
+      '<span class="move-meta">' + meta + '<br>대중교통, 2026-12-13 기준 추정</span></div>' +
       '<ol class="move-legs">' + legs + '</ol>' +
       '<p class="move-addr">' + esc(r.addr) + '<br><span>' + esc(r.access) + '</span></p>' +
       '<p class="move-note">90분 기준 대비 ' + (90 - r.min) + '분 여유</p>' +
@@ -37,23 +39,119 @@
     }).join('') + '</section>';
   }
 
+  /* ---------- 배지 ---------- */
+  function statusClass(s) {
+    return s === '채용예정' ? 'is-upcoming' : s === '진행중' ? 'is-live' : s === '마감' ? 'is-closed' : 'is-open';
+  }
+  function isContract(t) { return /계약|파견|기간제|위촉/.test(t || ''); }
+  function badges(r) {
+    var out = [];
+    if (r.size) out.push('<span class="jb jb-size">' + esc(r.size) + '</span>');
+    if (r.empType) out.push('<span class="jb jb-emp' + (isContract(r.empType) ? ' is-contract' : '') + '">' + esc(r.empType) + '</span>');
+    if (r.status) out.push('<span class="jb jb-state ' + statusClass(r.status) + '">' + esc(r.status) + '</span>');
+    return '<span class="jbadges">' + out.join('') + '</span>';
+  }
+
+  /* ---------- D-day ---------- */
+  function daysLeft(d) {
+    var m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    var t = new Date(+m[1], +m[2] - 1, +m[3]);
+    var n = new Date(); n.setHours(0, 0, 0, 0);
+    return Math.round((t - n) / 86400000);
+  }
+  function dday(r) {
+    if (r.dday) return r.dday;
+    var d = daysLeft(r.deadline);
+    if (d === null) return '';
+    return d > 0 ? 'D-' + d : d === 0 ? 'D-Day' : '마감';
+  }
+
+  /* ---------- AI 요청 공유 ---------- */
+  var REQUEST = '이 공고 기준으로 내 경력(15년 5개월, PPT/제안서/브랜딩/웹빌더)에 맞춘 지원서·이력서 상단 블록 초안을 작성해 줘.';
+  function joinList(a, n) { return (a || []).slice(0, n).join(' / '); }
+  function shareText(r) {
+    var L = [];
+    L.push('[공고 요약]');
+    L.push('· 기업: ' + r.co + (r.size ? ' (' + r.size + (r.sizeNote ? ' · ' + r.sizeNote : '') + ')' : ''));
+    L.push('· 공고: ' + r.title);
+    L.push('· 고용형태: ' + (r.emp || r.empType || '확인 필요'));
+    L.push('· 상태: ' + (r.status || '접수중') + (r.deadline ? ' · ' + r.deadline + ' 마감' : ''));
+    if (r.stage) L.push('· 진행: ' + r.stage);
+    if (r.min) L.push('· 이동: 집(성남 중원구)에서 대중교통 편도 ' + r.min + '분' + (r.access ? ' · ' + r.access : ''));
+    if (r.url) L.push('· 원문: ' + r.url);
+    if (r.duties && r.duties.length) L.push('· 담당업무: ' + joinList(r.duties, 5));
+    if (r.req && r.req.length) L.push('· 자격요건: ' + joinList(r.req, 5));
+    if (r.prefer && r.prefer.length) L.push('· 우대사항: ' + joinList(r.prefer, 3));
+    L.push('');
+    L.push(REQUEST);
+    return L.join('\n');
+  }
+  function toast(msg) {
+    var t = document.getElementById('recToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'recToast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;padding:14px 20px;border-radius:10px;background:#111;color:#fff;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .18s;max-width:88vw;text-align:center;pointer-events:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity = '1';
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.style.opacity = '0'; }, 2400);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); res();
+      } catch (e) { rej(e); }
+    });
+  }
+  function share(r) {
+    if (!r) return;
+    var text = shareText(r);
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (mobile && navigator.share) {
+      navigator.share({ title: r.co + ' · ' + r.title, text: text }).catch(function () {
+        copyText(text).then(function () { toast('복사되었습니다. AI에게 붙여넣으세요.'); });
+      });
+      return;
+    }
+    copyText(text).then(function () {
+      toast('복사되었습니다. AI에게 붙여넣으세요.');
+    }).catch(function () {
+      toast('복사하지 못했습니다. 다시 눌러 주세요.');
+    });
+  }
+
+  function find(id) {
+    var all = (R.stable || []).concat(R.recs || []);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  /* ---------- 상세 ---------- */
   function detail(r) {
     var extras = (r.extra || []).map(function (e) {
       return '<div><dt>' + esc(e.k) + '</dt><dd>' + esc(e.v) + '</dd></div>';
     }).join('');
     return '<div class="rec-detail">' +
-      '<p class="rec-crumb">' + esc(r.dday) + ' · ' + esc(r.deadline) + ' 마감 · ' + esc(r.region) + '</p>' +
+      '<p class="rec-crumb">' + esc(dday(r)) + (r.deadline ? ' · ' + esc(r.deadline) + ' 마감' : '') + ' · ' + esc(r.region) + '</p>' +
       '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
       '<p class="rec-co">' + esc(r.co) + '</p>' +
+      badges(r) +
+      '<div class="rec-share-row"><button type="button" class="rec-share" data-share="' + esc(r.id) + '">AI 요청 공유 · 복사</button></div>' +
       move(r) +
-      kv([['고용형태', r.emp], ['경력', r.career], ['학력', r.edu], ['급여', r.pay], ['근무시간', r.hours]]) +
+      kv([['기업규모', r.size ? r.size + (r.sizeNote ? ' · ' + r.sizeNote : '') : ''], ['고용형태', r.emp], ['상태', r.status], ['진행', r.stage], ['경력', r.career], ['학력', r.edu], ['급여', r.pay], ['근무시간', r.hours]]) +
       checks(r) +
       '<p class="rec-fit">' + esc(r.fit) + '</p>' +
       sec('주요 업무', r.duties) + sec('자격요건', r.req) + sec('우대사항', r.prefer) +
       sec('복리후생·근무환경', r.welfare) + sec('접수방법·제출서류', r.submit) + sec('전형절차', r.process) +
       (r.notes && r.notes.length ? '<section class="rec-sec rec-notes"><h4>지원 전 확인</h4>' + ul(r.notes) + '</section>' : '') +
       (extras ? '<dl class="rec-kv rec-extra">' + extras + '</dl>' : '') +
-      '<a class="rec-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">원문 공고 열기 →</a>' +
+      (r.url ? '<a class="rec-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">원문 공고 열기 →</a>' : '<p class="rec-nolink">원문 링크 없음 — 지원 사이트(한화인 등)에서 확인</p>') +
       '</div>';
   }
 
@@ -61,23 +159,96 @@
     var m = String(d).match(/\d{4}-(\d{2})-(\d{2})/);
     return m ? m[1] + '-' + m[2] : String(d);
   }
-  function card(r, extraCls) {
-    return '<button type="button" class="rec-card ' + (extraCls || '') + '" data-rec="' + esc(r.id) + '">' +
-      '<span class="rc-head"><b>' + esc(r.co) + '</b><em class="rc-dday">' + esc(r.dday) + '</em></span>' +
+  function card(r) {
+    return '<button type="button" class="rec-card" data-rec="' + esc(r.id) + '">' +
+      '<span class="rc-head"><b>' + esc(r.co) + '</b><em class="rc-dday">' + esc(dday(r)) + '</em></span>' +
       '<span class="rc-title">' + esc(r.title) + '</span>' +
+      badges(r) +
       '<span class="rc-foot"><span class="rc-min">' + esc(r.min) + '분</span>' +
-      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + ' 마감</span></span>' +
+      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + '</span>' +
+      '<span class="rc-share" data-share="' + esc(r.id) + '" role="button" tabindex="0">AI 공유</span></span>' +
       '</button>';
   }
 
   function exclList() {
     return (R.excluded || []).map(function (e) {
       return '<li><b>' + esc(e.co) + '</b> <span class="ex-title">' + esc(e.title) + '</span>' +
+        (e.empType ? '<span class="ex-emp' + (isContract(e.empType) ? ' is-contract' : '') + '">' + esc(e.empType) + '</span>' : '') +
         '<span class="ex-meta">' + esc(e.region) + ' · ' + esc(e.deadline) + (e.min ? ' · ' + esc(e.min) + '분' : '') + '</span>' +
         '<span class="ex-reason">' + esc(e.reason) + '</span>' +
         '<span class="ex-detail">' + esc(e.detail) + '</span></li>';
     }).join('');
   }
 
-  window.RecUI = { data: R, esc: esc, detail: detail, card: card, exclList: exclList, ul: ul, sec: sec, kv: kv };
+  /* ---------- 안정권 기업 목록 ---------- */
+  var SFILTERS = [
+    { k: 'all', t: '전체' },
+    { k: '접수중', t: '접수중' },
+    { k: '진행중', t: '진행중' },
+    { k: '채용예정', t: '채용예정' },
+    { k: '계약직', t: '계약직' }
+  ];
+  var sfilter = 'all';
+  function pass(r) {
+    if (sfilter === 'all') return true;
+    if (sfilter === '계약직') return isContract(r.empType);
+    return r.status === sfilter;
+  }
+  function stableCard(r) {
+    return '<article class="stable-card" data-stable="' + esc(r.id) + '" tabindex="0" role="button" aria-label="' + esc(r.co) + ' 상세">' +
+      '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r)) + '</span></div>' +
+      '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
+      '<p class="sc-title">' + esc(r.title) + '</p>' +
+      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(shortDate(r.deadline)) + ' 마감' : '') + '</p>' +
+      '<div class="sc-foot"><span class="sc-stage">' + esc(r.stage || (r.emp || '')) + '</span>' +
+      '<button type="button" class="sc-share" data-share="' + esc(r.id) + '">AI 요청</button></div>' +
+      '</article>';
+  }
+  function renderStable() {
+    var wrap = document.getElementById('stableList');
+    var fwrap = document.getElementById('stableFilters');
+    if (!wrap || !fwrap) return;
+    var items = R.stable || [];
+    fwrap.innerHTML = SFILTERS.map(function (f) {
+      var n = f.k === 'all' ? items.length : items.filter(function (r) {
+        return f.k === '계약직' ? isContract(r.empType) : r.status === f.k;
+      }).length;
+      return '<button type="button" class="stable-chip' + (sfilter === f.k ? ' on' : '') + '" data-sf="' + esc(f.k) + '">' +
+        esc(f.t) + '<i>' + n + '</i></button>';
+    }).join('');
+    var shown = items.filter(pass);
+    if (!shown.length) {
+      wrap.innerHTML = '<p class="stable-empty">' +
+        (sfilter === '채용예정'
+          ? '지금 확인된 채용예정 공고는 없습니다. 대기업 정기공채·상시 인재풀이 열리면 여기에 표시합니다.'
+          : '조건에 맞는 공고가 없습니다.') + '</p>';
+    } else {
+      wrap.innerHTML = shown.map(stableCard).join('');
+    }
+    Array.prototype.forEach.call(fwrap.querySelectorAll('[data-sf]'), function (b) {
+      b.addEventListener('click', function () { sfilter = b.getAttribute('data-sf'); renderStable(); });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-stable]'), function (el) {
+      function open() { if (window.openJobDetail) window.openJobDetail(el.getAttribute('data-stable')); }
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }
+
+  /* 공유 클릭은 문서 단위로 한 번만 처리 */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-share]') : null;
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    share(find(el.getAttribute('data-share')));
+  }, true);
+
+  window.RecUI = {
+    data: R, esc: esc, detail: detail, card: card, exclList: exclList, ul: ul, sec: sec, kv: kv,
+    badges: badges, dday: dday, find: find, share: share, shareText: shareText, toast: toast,
+    renderStable: renderStable
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderStable);
+  else renderStable();
 })();
