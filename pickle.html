@@ -268,6 +268,14 @@
   .rec-link{display:inline-flex; align-items:center; min-height:48px; margin:18px 0 4px; padding:0 18px; border-radius:9px; background:var(--accent); color:var(--accent-ink); font-weight:750; text-decoration:none}
   .rec-actions{display:flex; gap:10px; margin:16px 0 8px}
   .rec-actions .btn{flex:1; justify-content:center}
+  .rec-cards{display:none; padding:8px 16px 4px}
+  .rec-card2{display:flex; flex-direction:column; gap:6px; width:100%; text-align:left; padding:16px; margin-bottom:10px; border:1px solid var(--line2); border-radius:10px; background:var(--panel2)}
+  .rec-card2 .rc-top{display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .rec-card2 b{font-size:17px; font-weight:750}
+  .rec-card2 .rc-dday{font-size:13px; font-weight:750; color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius:6px; padding:3px 8px}
+  .rec-card2 .rc-sub{font-size:15px; color:var(--muted); line-height:1.45}
+  .rec-card2 .rc-bot{display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--line); font-size:14px; color:var(--muted)}
+  .rec-card2 .rc-bot b{font-family:var(--mono); font-size:19px; color:var(--accent)}
 
   @media (max-width:1080px){
     .verdict{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -277,7 +285,12 @@
   }
   @media (max-width:720px){
     body{font-size:16.5px}
-    .bar{padding:12px 16px}
+    .bar{padding:12px 16px; flex-wrap:wrap; row-gap:10px}
+    .bar-right{width:100%; justify-content:flex-end}
+    .bar-right .btn{white-space:nowrap}
+    .recs .table-wrap{display:none}
+    .rec-cards{display:block}
+    .excl{margin:6px 16px 16px}
     .brand .day{display:none}
     main{padding:16px 16px 52px}
     .v-big{font-size:42px}
@@ -366,6 +379,7 @@
         <tbody id="recBody"></tbody>
       </table>
     </div>
+    <div class="rec-cards" id="recCards"></div>
     <p class="hint">행을 클릭하면 공고 전문·이동 경로가 열립니다. 마감·요건은 원문 기준, 소요 시간은 Google Maps 대중교통 2026-12-12 11:18 출발 편도.</p>
     <details class="excl">
       <summary>제외 <span id="exclCnt"></span> — 90분 초과·요건 미달</summary>
@@ -684,6 +698,13 @@ function renderRecs(){
     tr.addEventListener('click',()=>openRecSheet(tr.dataset.rec));
     tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();openRecSheet(tr.dataset.rec);} });
   });
+  const rc=document.getElementById('recCards');
+  if(rc) rc.innerHTML=recs.map(r=>`<button class="rec-card2" data-rec="${esc(r.id)}">
+      <span class="rc-top"><b>${esc(r.co)}</b><span class="rc-dday">${esc(r.dday)}</span></span>
+      <span class="rc-sub">${esc(r.title)}</span>
+      <span class="rc-bot"><span>${esc(r.region)} · ${esc(r.deadline.split(' ')[0])} 마감</span><b>${r.min}분</b></span>
+    </button>`).join('');
+  if(rc) $$('#recCards .rec-card2').forEach(b=>b.addEventListener('click',()=>openRecSheet(b.dataset.rec)));
   const ex=(window.RecUI&&window.RecUI.data.excluded)||[];
   $('#exclCnt').textContent='('+ex.length+')';
   $('#exclList').innerHTML=window.RecUI?window.RecUI.exclList():'';
