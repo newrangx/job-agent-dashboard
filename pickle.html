@@ -310,6 +310,7 @@
 
   /* 안정권 기업·계약직·채용예정 배지, 공유 */
   .stable-filters{padding:0 20px 12px}
+  .stable-filters .chip{min-height:44px}
   .chip{cursor:pointer}
   .stable-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:6px 20px 18px}
   .stable-card{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
@@ -323,7 +324,7 @@
   .sc-meta b{font-family:var(--mono);color:var(--accent);font-size:16px}
   .sc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
   .sc-stage{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sc-share{min-height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;font-size:13px;font-weight:750;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .sc-share{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;font-size:13px;font-weight:750;color:var(--muted);cursor:pointer;white-space:nowrap}
   .sc-share:hover{border-color:var(--accent);color:var(--accent)}
   .jbadges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
   .jb{font-size:12.5px;font-weight:750;padding:4px 8px;border-radius:6px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
@@ -332,13 +333,13 @@
   .jb-state.is-live{color:var(--info);border-color:color-mix(in srgb, var(--info) 55%, transparent)}
   .jb-state.is-upcoming{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 55%, transparent)}
   .stable-empty{padding:16px 0;color:var(--muted);font-size:15px;line-height:1.6}
-  .row-share{min-height:34px;padding:0 9px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:12.5px;font-weight:750;cursor:pointer}
+  .row-share{min-height:44px;padding:0 9px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:12.5px;font-weight:750;cursor:pointer}
   .row-share:hover{border-color:var(--accent);color:var(--accent)}
   .rc-badges{display:block;margin:2px 0 0}
   .rc-badges .jbadges{margin:0}
   .rec-share-row{margin:10px 0 0}
   .rec-share{min-height:46px;padding:0 16px;border-radius:9px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:750;font-size:15px;cursor:pointer}
-  .rec-card .rc-share{display:inline-flex;align-items:center;min-height:30px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);font-size:12px;font-weight:750;color:var(--muted)}
+  .rec-card .rc-share{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);font-size:12px;font-weight:750;color:var(--muted)}
   .ex-emp{font-size:12.5px;font-weight:750;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);color:var(--muted)}
   .ex-emp.is-contract{color:var(--danger);border-color:color-mix(in srgb, var(--danger) 55%, transparent)}
   .rec-nolink{font-size:14px;color:var(--dim);margin-top:14px}
@@ -573,7 +574,7 @@
       return '<div><dt>' + esc(e.k) + '</dt><dd>' + esc(e.v) + '</dd></div>';
     }).join('');
     return '<div class="rec-detail">' +
-      '<p class="rec-crumb">' + esc(dday(r)) + (r.deadline ? ' · ' + esc(r.deadline) + ' 마감' : '') + ' · ' + esc(r.region) + '</p>' +
+      '<p class="rec-crumb">' + esc(dday(r)) + (r.deadline ? ' · ' + esc(dl(r)) : '') + ' · ' + esc(r.region) + '</p>' +
       '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
       '<p class="rec-co">' + esc(r.co) + '</p>' +
       badges(r) +
@@ -593,6 +594,10 @@
   function shortDate(d) {
     var m = String(d).match(/\d{4}-(\d{2})-(\d{2})/);
     return m ? m[1] + '-' + m[2] : String(d);
+  }
+  function dl(r) {
+    var t = String(r.deadline || '');
+    return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
   }
   function card(r) {
     return '<button type="button" class="rec-card" data-rec="' + esc(r.id) + '">' +
@@ -634,7 +639,7 @@
       '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r)) + '</span></div>' +
       '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
       '<p class="sc-title">' + esc(r.title) + '</p>' +
-      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(shortDate(r.deadline)) + ' 마감' : '') + '</p>' +
+      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(dl(r)) : '') + '</p>' +
       '<div class="sc-foot"><span class="sc-stage">' + esc(r.stage || (r.emp || '')) + '</span>' +
       '<button type="button" class="sc-share" data-share="' + esc(r.id) + '">AI 요청</button></div>' +
       '</article>';

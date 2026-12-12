@@ -138,7 +138,7 @@
       return '<div><dt>' + esc(e.k) + '</dt><dd>' + esc(e.v) + '</dd></div>';
     }).join('');
     return '<div class="rec-detail">' +
-      '<p class="rec-crumb">' + esc(dday(r)) + (r.deadline ? ' · ' + esc(r.deadline) + ' 마감' : '') + ' · ' + esc(r.region) + '</p>' +
+      '<p class="rec-crumb">' + esc(dday(r)) + (r.deadline ? ' · ' + esc(dl(r)) : '') + ' · ' + esc(r.region) + '</p>' +
       '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
       '<p class="rec-co">' + esc(r.co) + '</p>' +
       badges(r) +
@@ -158,6 +158,10 @@
   function shortDate(d) {
     var m = String(d).match(/\d{4}-(\d{2})-(\d{2})/);
     return m ? m[1] + '-' + m[2] : String(d);
+  }
+  function dl(r) {
+    var t = String(r.deadline || '');
+    return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
   }
   function card(r) {
     return '<button type="button" class="rec-card" data-rec="' + esc(r.id) + '">' +
@@ -199,7 +203,7 @@
       '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r)) + '</span></div>' +
       '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
       '<p class="sc-title">' + esc(r.title) + '</p>' +
-      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(shortDate(r.deadline)) + ' 마감' : '') + '</p>' +
+      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(dl(r)) : '') + '</p>' +
       '<div class="sc-foot"><span class="sc-stage">' + esc(r.stage || (r.emp || '')) + '</span>' +
       '<button type="button" class="sc-share" data-share="' + esc(r.id) + '">AI 요청</button></div>' +
       '</article>';
