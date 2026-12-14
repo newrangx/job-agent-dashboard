@@ -1,97 +1,1350 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>취업 에이전트 대시보드 · 3안 비교</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>취업 에이전트 | 공고 12건 · 2026-12-13 기준</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  :root{
-    --bg:#0F1214; --panel:#171B1E; --line:#2A3136; --text:#E9EDEF; --muted:#98A2A9; --accent:#FFB020;
+  :root {
+    --bg-canvas: #F4F5F7;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #EAECEF;
+    --bg-hover: #F8F9FA;
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --border-color: #D1D5DB;
+    --border-strong: #9CA3AF;
+    --accent: #1D4ED8;
+    --accent-bg: #EFF6FF;
+    --accent-text: #1E40AF;
+    --warn: #B45309;
+    --warn-bg: #FEF3C7;
+    --success: #15803D;
+    --success-bg: #DCFCE7;
+    --closed: #4B5563;
+    --closed-bg: #E5E7EB;
+    --overlay: rgba(17, 24, 39, 0.45);
+    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 10px;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.55}
-  .wrap{max-width:1200px;margin:0 auto;padding:56px 28px 80px}
-  h1{font-size:34px;line-height:1.25;margin:0 0 10px;letter-spacing:-.02em}
-  .sub{color:var(--muted);font-size:17px;margin:0 0 8px}
-  .meta{color:#6E7880;font-size:15px;margin:0 0 40px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  a.card{
-    display:flex;flex-direction:column;gap:14px;padding:26px;border:1px solid var(--line);border-radius:14px;
-    background:var(--panel);color:inherit;text-decoration:none;
+
+  [data-theme="dark"] {
+    --bg-canvas: #111315;
+    --bg-surface: #1A1D21;
+    --bg-subtle: #24282E;
+    --bg-hover: #21252B;
+    --text-primary: #F3F4F6;
+    --text-secondary: #D1D5DB;
+    --text-muted: #9CA3AF;
+    --border-color: #323741;
+    --border-strong: #4B5563;
+    --accent: #60A5FA;
+    --accent-bg: #1E293B;
+    --accent-text: #93C5FD;
+    --warn: #FBBF24;
+    --warn-bg: #451A03;
+    --success: #4ADE80;
+    --success-bg: #052E16;
+    --closed: #9CA3AF;
+    --closed-bg: #27272A;
+    --overlay: rgba(0, 0, 0, 0.7);
   }
-  a.card:hover{border-color:var(--accent)}
-  .who{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .who b{font-size:22px;letter-spacing:-.01em}
-  .badge{font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-  .concept{font-size:18px;font-weight:700;line-height:1.4;margin:0}
-  .desc{font-size:15.5px;color:var(--muted);margin:0}
-  ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
-  li{font-size:15px;color:#C3CBD1;padding-left:14px;position:relative}
-  li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
-  .open{margin-top:auto;font-weight:750;color:var(--accent);font-size:16px}
-  .note{margin-top:44px;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-  .note h2{font-size:19px;margin:0 0 10px}
-  .note p{margin:0 0 8px;color:var(--muted);font-size:15.5px}
-  .note b{color:var(--text)}
-  @media(max-width:980px){.grid{grid-template-columns:1fr}.wrap{padding:32px 18px 56px}h1{font-size:27px}}
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    font-size: 16px;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    min-height: 44px;
+    padding: 0 16px;
+    font-weight: 600;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  button:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .btn-primary {
+    color: #0F172A;
+  }
+  .btn-primary:hover {
+    opacity: 0.92;
+    background: var(--accent);
+  }
+
+  /* Layout Container */
+  .app-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 28px 64px;
+  }
+
+  /* Top Header */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 24px;
+  }
+
+  .title-block h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block .meta {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+  }
+
+  .kpi-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .kpi-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* Main 2-Column Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 22px;
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .panel-title {
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  /* Filter Tabs */
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+    background: var(--bg-canvas);
+  }
+
+  .filter-btn.active {
+    background: var(--text-primary);
+    color: var(--bg-surface);
+    border-color: var(--text-primary);
+  }
+
+  /* Company List */
+  .company-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .company-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .company-card:hover {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+
+  .company-card.priority {
+    border-left: 5px solid var(--warn);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .company-name {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .company-role {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-progress {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+
+  .badge-wait {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+  }
+
+  .badge-closed {
+    background: var(--closed-bg);
+    color: var(--closed);
+  }
+
+  .card-summary {
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .card-action-hint {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* 추천 채용공고 */
+  .rec-panel {
+    margin-bottom: 24px;
+  }
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .rec-card {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    min-height: 122px;
+  }
+  .rec-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+  .rc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .rc-head b { font-size: 17px; font-weight: 700; }
+  .rc-dday { font-style: normal; font-size: 14px; font-weight: 700; color: var(--warn); background: var(--warn-bg); padding: 3px 8px; border-radius: 4px; }
+  .rc-title { font-size: 15px; color: var(--text-secondary); line-height: 1.45; }
+  .rc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-color); }
+  .rc-min { font-size: 20px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .rc-place { font-size: 14px; color: var(--text-muted); }
+  .rec-excl {
+    margin-top: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    background: var(--bg-canvas);
+  }
+  .rec-excl summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--text-secondary); }
+  .rec-excl li { display: block; padding: 10px 0; border-top: 1px solid var(--border-color); font-size: 15px; line-height: 1.5; }
+  .rec-excl .ex-title { color: var(--text-secondary); }
+  .rec-excl .ex-meta { display: block; font-size: 14px; color: var(--text-muted); }
+  .rec-excl .ex-reason { display: inline-block; margin-top: 2px; font-weight: 700; color: var(--warn); }
+  .rec-excl .ex-detail { display: block; font-size: 14px; color: var(--text-muted); }
+  .card-dist { font-weight: 600; color: var(--accent-text); }
+
+  /* 추천 상세 (드로어) */
+  .rec-detail .rec-crumb { font-size: 14px; color: var(--accent-text); font-weight: 600; margin-bottom: 6px; }
+  .rec-detail .rec-title { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .rec-detail .rec-co { font-size: 15px; color: var(--text-muted); margin-top: 2px; }
+  .rec-move { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px; margin: 16px 0; background: var(--bg-canvas); }
+  .rec-move .move-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .rec-move .move-min { font-size: 36px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .rec-move .move-min i { font-style: normal; font-size: 16px; margin-left: 2px; }
+  .rec-move .move-meta { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+  .rec-move .move-legs { margin: 12px 0 0; padding-left: 20px; font-size: 15px; }
+  .rec-move .move-legs li { margin: 5px 0; }
+  .rec-move .move-addr { margin-top: 12px; font-size: 15px; font-weight: 600; }
+  .rec-move .move-addr span { font-weight: 400; color: var(--text-muted); }
+  .rec-move .move-note { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--success); }
+  .rec-kv { margin: 0; }
+  .rec-kv > div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 15px; }
+  .rec-kv dt { color: var(--text-muted); }
+  .rec-kv dd { margin: 0; font-weight: 600; text-align: right; }
+  .rec-checks { display: grid; gap: 8px; margin: 16px 0; }
+  .rec-checks .chk { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-canvas); }
+  .rec-checks .chk span { color: var(--text-muted); }
+  .rec-checks .chk-ok b { color: var(--success); }
+  .rec-checks .chk-bad b { color: var(--warn); }
+  .rec-fit { font-size: 15px; line-height: 1.6; padding: 12px 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+  .rec-sec { padding-top: 14px; }
+  .rec-sec h4 { font-size: 14px; font-weight: 700; color: var(--accent-text); margin-bottom: 4px; }
+  .rec-sec ul { padding-left: 18px; }
+  .rec-sec li { margin: 4px 0; font-size: 15px; line-height: 1.5; }
+  .rec-link { display: inline-flex; align-items: center; min-height: 46px; margin: 18px 0 4px; padding: 0 16px; border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+  [data-theme="dark"] .rec-link { color: #0F172A; }
+  .rec-actions { display: flex; gap: 10px; margin: 14px 0 8px; }
+  .rec-actions button { flex: 1; }
+  .rec-actions button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Right Column Stack */
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Checklist */
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .queue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .queue-item:hover {
+    border-color: var(--border-strong);
+  }
+
+  .queue-item input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .queue-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .queue-item.done .queue-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  /* Rules & Assets */
+  .spec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .spec-block {
+    padding: 12px 14px;
+    background: var(--bg-canvas);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .spec-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+  }
+
+  .spec-val {
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+
+  .asset-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .asset-tag {
+    padding: 6px 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Swipeable Drawer & Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 100;
+  }
+
+  .backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(560px, 100vw);
+    height: 100vh;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-color);
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 110;
+    display: flex;
+    flex-direction: column;
+    touch-action: pan-y;
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer.dragging {
+    transition: none;
+  }
+
+  .drawer-swipe-bar {
+    padding: 12px 24px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .drawer-swipe-bar:active {
+    cursor: grabbing;
+  }
+
+  .swipe-hint {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .btn-close-large {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--bg-surface);
+  }
+
+  .drawer-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .drawer-section h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .detail-box {
+    padding: 16px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .status-select-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .status-option {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .status-option.selected {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .status-option.selected {
+    color: #0F172A;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    line-height: 1.5;
+  }
+
+  textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .memo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .memo-item {
+    padding: 12px 14px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .memo-content {
+    font-size: 15px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .memo-date {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .btn-del-memo {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* Add Modal (Swipe down to close) */
+  .modal-sheet {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -46%) scale(0.98);
+    width: min(520px, 94vw);
+    max-height: 90vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-sheet.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .modal-sheet.dragging {
+    transition: none;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-row label {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .app-shell {
+      padding: 16px 16px 48px;
+    }
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+    .drawer {
+      top: auto;
+      bottom: 0;
+      width: 100vw;
+      height: 88vh;
+      border-left: none;
+      border-top: 2px solid var(--border-strong);
+      border-radius: 14px 14px 0 0;
+      transform: translateY(100%);
+    }
+    .drawer.open {
+      transform: translateY(0);
+    }
+  }
+
+  /* 안정권 기업·계약직·채용예정 배지, 공유 */
+  .btn-status{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--text-primary);font-weight:700;font-size:15px;text-decoration:none}
+  .btn-status:hover{border-color:var(--accent);color:var(--accent)}
+  .panel-hint{font-size:14px;color:var(--text-muted);padding:0 22px 12px}
+  .jbadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .jb{font-size:12.5px;font-weight:750;padding:4px 8px;border-radius:6px;border:1px solid var(--border-color);color:var(--text-muted);background:var(--bg-subtle);white-space:nowrap}
+  .jb-emp.is-contract{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+  .jb-state.is-open{color:var(--success);border-color:var(--success);background:var(--success-bg)}
+  .jb-state.is-live{color:var(--accent-text);border-color:var(--accent);background:var(--accent-bg)}
+  .jb-state.is-upcoming{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+  .jb-state.is-closed{color:var(--closed);background:var(--closed-bg)}
+  .stable-filters{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 14px}
+  .stable-chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-secondary);font-weight:700;font-size:14.5px;cursor:pointer}
+  .stable-chip i{font-style:normal;margin-left:6px;color:var(--text-muted);font-size:13px}
+  .stable-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stable-chip.on i{color:#fff;opacity:.85}
+  .stable-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 22px 20px}
+  .stable-card{border:1px solid var(--border-color);border-radius:10px;padding:16px;background:var(--bg-surface);cursor:pointer;min-width:0}
+  .stable-card:hover{border-color:var(--accent);background:var(--bg-hover)}
+  .stable-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sc-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .sc-top .jbadges{margin-top:0}
+  .sc-dday{font-size:13px;font-weight:800;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sc-co{font-size:17px;font-weight:800;margin-top:10px}
+  .sc-title{font-size:14.5px;color:var(--text-secondary);line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sc-meta{font-size:14px;color:var(--text-muted);margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sc-meta b{color:var(--accent-text);font-variant-numeric:tabular-nums}
+  .sc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-color);min-width:0}
+  .sc-stage{font-size:13px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .sc-share{min-height:44px;padding:0 10px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-subtle);font-size:12.5px;font-weight:750;color:var(--text-secondary);cursor:pointer;white-space:nowrap}
+  .sc-share:hover{border-color:var(--accent);color:var(--accent)}
+  .stable-empty{padding:18px 0;color:var(--text-muted);font-size:15px;line-height:1.6}
+  .spec-panel{margin-top:16px}
+  .rec-share-row{margin:10px 0 0}
+  .rec-share{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent-text);font-weight:800;font-size:15px;cursor:pointer}
+  .rec-card .rc-share{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border-radius:6px;border:1px solid var(--border-color);font-size:12px;font-weight:750;color:var(--text-muted)}
+  .ex-emp{font-size:12.5px;font-weight:750;padding:2px 7px;border-radius:5px;border:1px solid var(--border-color);color:var(--text-muted)}
+  .ex-emp.is-contract{color:var(--warn);border-color:var(--warn)}
+  .rec-nolink{font-size:14px;color:var(--text-muted);margin-top:14px}
+  @media (max-width:1100px){.stable-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:720px){.stable-grid{grid-template-columns:minmax(0,1fr);padding:0 16px 16px}.stable-filters{padding:0 16px 12px}.btn-status{flex:1}}
+
+  /* --- 섹션 2중 박스 제거 · 구분선 + 타이틀 --- */
+  .ph-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .jb-size{white-space:normal}
+  .rec-card{position:relative;padding:14px 16px}
+  .rc-open{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+  .rc-foot{padding-right:66px}
+  .rc-skip{position:absolute;right:10px;bottom:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-muted);font-size:13.5px;font-weight:750;cursor:pointer}
+  .rc-skip:hover{border-color:var(--warn);color:var(--warn)}
+  .skip-box{margin-top:14px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-canvas);padding:12px 16px}
+  .skip-head{font-size:14.5px;font-weight:700;color:var(--text-secondary);margin:0}
+  .skip-box ul{list-style:none;margin:6px 0 0;padding:0}
+  .skip-box li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border-color);font-size:14.5px;line-height:1.45}
+  .skip-box li button{min-height:40px;padding:0 12px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-secondary);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+  .spec-fold[open] > .spec-list{animation:foldIn 200ms cubic-bezier(.2,0,0,1)}
+  .spec-fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+  .spec-fold summary::-webkit-details-marker{display:none}
+  .fold-hint{font-size:13.5px;color:var(--text-muted);font-weight:700}
+  .rec-fit-top{margin-top:12px;color:var(--text-primary);font-weight:600}
+  .rec-sec-title{font-size:15px;font-weight:800;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--border-color)}
+  @media (max-width:1024px){
+    .app-shell{padding-left:16px;padding-right:16px}
+    .panel{background:none;border:0;border-radius:0;padding:14px 0 0;border-top:1px solid var(--border-strong);margin-bottom:24px}
+    .panel-header{margin-bottom:10px;gap:8px}
+    .panel-hint{padding:0 0 10px}
+    .stable-filters{padding:0 0 12px}
+    .stable-grid{padding:0}
+    .rec-grid{gap:10px}
+  }
+  @media (max-width:720px){
+    .panel-title{font-size:17px}
+    .rec-card{min-height:0}
+    .stable-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 12px}
+    .stable-filters::-webkit-scrollbar{display:none}
+    .stable-chip{flex:0 0 auto}
+  }
+
+  /* 2026-12-15 모션: 접기/펼치기 200ms, 항목 제거 180ms, reduced-motion 존중 */
+  @keyframes foldIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes itemOut{to{opacity:0;transform:translateY(-2px) scale(.99)}}
+  .is-removing{animation:itemOut 180ms cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>취업 에이전트 대시보드 · 3안 비교</h1>
-  <p class="sub">같은 데이터·같은 UX 전제(스와이프 닫기, 큰 글씨·큰 버튼, 라이트/다크, PC 1280~1440 최적화)를 세 AI가 각자의 방식으로 설계했습니다.</p>
-  <p class="meta">기준일 2026-12-13(일) · 판정일 2026-12-15 · 안정권 기업 7건(대기업·중견·강소·법무법인) + 일반 추천 5건 반영<br>진행상황·파이프라인은 각 안 상단 「지원 진행상황」 버튼 또는 <a href="status.html?v=pickle" style="color:var(--accent);font-weight:700">status.html</a>에서 봅니다.</p>
 
-  <div class="grid">
-    <a class="card" href="gemini.html">
-      <div class="who"><b>Gemini 안</b><span class="badge">개념 A</span></div>
-      <p class="concept">무장식 실무형 관제 보드</p>
-      <p class="desc">중립 회색 그리드와 고대비 타이포로 소음을 덜어낸 보드. 라이트 기본.</p>
-      <ul>
-        <li>메인 상단 안정권 기업 섹션 + 일반 추천 공고</li><li>진행상황은 헤더 버튼 → status.html</li>
-        <li>상단 추천 공고 카드 그리드 + 드로어에 공고 전문·이동 경로</li>
-        <li>상태 배지를 카드 상단에 고정, 지원 건 카드에 "집에서 N분"</li>
-        <li>우측 드로어(오른쪽·아래 스와이프), 새 지원 건 모달</li>
-        <li>표준 16px 본문, tabular 숫자, 저채도 팔레트</li>
-      </ul>
-      <span class="open">gemini.html 열기 →</span>
-    </a>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="title-block">
+      <h1>취업 에이전트</h1>
+      <div class="meta">기준일 2026-12-13(일) · 공고 12건 · 판정일 2026-12-15</div>
+    </div>
+    <div class="top-actions">
+      <a class="btn-status" href="status.html">지원 진행상황</a>
+      <button type="button" id="btnTheme" aria-label="테마 전환">다크 모드</button>
+    </div>
+  </header>
 
-    <a class="card" href="muse.html">
-      <div class="who"><b>Muse 안</b><span class="badge">개념 B</span></div>
-      <p class="concept">요약 카드 + 카드형 파이프라인</p>
-      <p class="desc">상단 3개 요약 카드로 목표 대비를 먼저 보여주고, 지원 건을 큰 카드로 읽는 구조. 라이트 기본.</p>
-      <ul>
-        <li>메인 상단 안정권 기업 카드 + 일반 추천 공고</li><li>진행상황은 헤더 버튼 → status.html</li>
-        <li>추천 공고 카드 섹션 + 전용 드로어(90분 기준·경로·JD 전문)</li>
-        <li>카드 리스트형 파이프라인, 카드에 "집에서 N분"</li>
-        <li>오른쪽 드로어에 메모 저장·삭제</li>
-        <li>본문 17px, 버튼 최소 52px, 따뜻한 회색 바탕</li>
-      </ul>
-      <span class="open">muse.html 열기 →</span>
-    </a>
+  <section class="panel stable-panel" aria-label="안정권 기업 채용공고">
+    <div class="panel-header">
+      <h2 class="panel-title">안정권 기업 — 대기업·중견·강소기업</h2>
+      <span style="font-size:14px; color:var(--text-muted);" id="stableMeta"></span>
+    </div>
+    <p class="panel-hint">대기업·중견기업·강소기업·대형 법무법인만 따로 모았습니다. 고용형태(정규직·계약직)와 상태(접수중·진행중·채용예정)를 배지로 구분합니다.</p>
+    <div class="stable-filters" id="stableFilters" role="group" aria-label="안정권 기업 필터"></div>
+    <div class="stable-grid" id="stableList"></div>
+  </section>
 
-    <a class="card" href="pickle.html">
-      <div class="who"><b>Pickle 안</b><span class="badge">개념 C</span></div>
-      <p class="concept">판정 콘솔 — 오늘 결정만 남긴 화면</p>
-      <p class="desc">"무엇을 먼저 끝내야 판정에 닿는가"를 첫 줄에 계산해 보여주는 액션 중심 콘솔. 다크 기본.</p>
-      <ul>
-        <li>메인 상단 안정권 기업 + 일반 추천 공고, 진행상황은 별도 페이지</li>
-        <li>시간 예산이 붙은 실행 큐 + 마감 타임라인</li>
-        <li>표 기반 파이프라인, 행 클릭 → 하단 시트</li>
-        <li>추천 공고 표(집에서 분·판정) + 제외 목록 접기, 시트에 공고 전문·경로</li>
-        <li>키보드 1~4·N·T, 메모·상태 전환 즉시 저장</li>
-      </ul>
-      <span class="open">pickle.html 열기 →</span>
-    </a>
-  </div>
+  <section class="panel rec-panel" aria-label="추천 채용공고">
+    <div class="panel-header">
+      <h2 class="panel-title">일반 추천 공고 · 집에서 90분 이내</h2>
+      <div class="ph-right">
+        <span style="font-size:14px; color:var(--text-muted);" id="recMeta">2026-12-13 확인 · 5건</span>
+        <button type="button" class="btn-status" id="btnRefresh" title="피클 채팅에 붙여넣을 요청 문구를 복사합니다">새 공고 요청</button>
+      </div>
+    </div>
+    <div class="rec-grid" id="recGrid"></div>
+    <div class="skip-box" id="skipBox" hidden>
+      <p class="skip-head">스킵한 공고 <b id="skipCount">0</b>건</p>
+      <ul id="skipList"></ul>
+    </div>
+    <details class="rec-excl">
+      <summary>제외 목록 — 90분 초과·전공/경력 요건 미달</summary>
+      <ul id="recExcl"></ul>
+    </details>
+  </section>
 
-  <div class="note">
-    <h2>읽는 법</h2>
-    <p><b>공통</b> — 미사여구·감정어 없음, 템플릿 잔여물 없음, 외부 CDN·웹폰트 요청 없음(단일 파일), 민감 개인정보 없음(전화번호·집주소·생계 금액 미포함). 데이터는 2026-12-12 실제 구직 현황과 실제 공고 원문입니다.</p>
-    <p><b>공고</b> — 2026-12-13 기준으로 사람인·잡코리아를 다시 확인해, 대기업·중견기업·강소기업·대형 법무법인 공고 7건을 「안정권 기업」 섹션에, 일반 제안서·디자인 공고 5건을 「일반 추천 공고」에 나눠 담았습니다. 고용형태는 정규직·계약직·계약직(파견)으로, 상태는 접수중·진행중·채용예정으로 표기합니다. 집(성남시 중원구 자택)에서 대중교통 편도 90분 미만·Figma 필수 없음·하드코딩 퍼블리셔 아님 조건을 적용했고, 제외 후보는 사유와 소요 시간을 함께 남겼습니다.</p>
-    <p><b>차이</b> — Gemini와 Muse는 "요약 → 파이프라인 + 작업 패널"이라는 같은 골격을 각자 다르게 다듬었고, Pickle은 골격 자체를 판정·실행 중심으로 바꿨습니다. 세 안 모두 상세는 스와이프로 닫힙니다.</p>
-  </div>
+  <section class="panel spec-panel" aria-label="에이전트 운영 및 이력서 규칙">
+    <details class="spec-fold">
+      <summary>
+        <span class="panel-title">운영 · 이력서 필터 규칙</span>
+        <span class="fold-hint">펼쳐 보기</span>
+      </summary>
+      <div class="spec-list">
+      <div class="spec-block">
+        <div class="spec-label">핵심 포지션 · 경력</div>
+        <div class="spec-val">프레젠테이션 · 입찰 제안서 · 브랜딩 · 워드프레스/아임웹 (경력 15년 5개월)</div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-label">공고 탐색 필터</div>
+        <div class="spec-val">서울 · 경기(성남/안산 출퇴근) / 집에서 대중교통 편도 90분 미만 / 제외: Figma 필수, 하드코딩 퍼블리셔</div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-label">이력서 작성 규칙 (모듈형: 교체 블록 + 고정 마스터)</div>
+        <div class="spec-val">제외 항목: 직급명, '시니어 디자이너', 사우회 회장, 소액 수치, 국방 SI 표현</div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-label">보유 서류 자산</div>
+        <div class="asset-tags">
+          <span class="asset-tag">사람인 원본 (28646783)</span>
+          <span class="asset-tag">포트폴리오 PDF (18.57MB)</span>
+          <span class="asset-tag">김앤장 모듈형 이력서</span>
+          <span class="asset-tag">범용 모듈형 이력서</span>
+        </div>
+      </div>
+      </div>
+    </details>
+  </section>
 </div>
+
+<!-- Backdrop -->
+<div class="backdrop" id="backdrop"></div>
+
+<!-- Detail Drawer (Swipe Right or Down to Close) -->
+<aside class="drawer" id="detailDrawer" aria-hidden="true" aria-label="기업 상세 패널">
+  <div class="drawer-swipe-bar" id="drawerHandle" title="오른쪽 또는 아래로 드래그하여 닫기">
+    <span class="swipe-hint">→ 오른쪽 또는 ↓ 아래로 스와이프하여 닫기</span>
+    <button type="button" class="btn-close-large" id="btnCloseDrawer" aria-label="상세 패널 닫기">✕ 닫기</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+
+<script id="rec-data">window.REC_DATA={"as_of":"2026-12-13(일) 08:10","origin":"성남시 중원구 자택","limit":90,"route_basis":"Google Maps 대중교통, 2026-12-13 07:00 출발 기준 편도. 실시간 값이라 같은 날에도 몇 분 변동됨.","recs":[{"id":"kyul","co":"(주)결디자인","title":"제안서 기획·디자인 (정규직 / 인턴 3개월 후 정규직 전환)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55794782","deadline":"2027-01-08(금) 23:59","region":"서울 성동구","addr":"서울 성동구 아차산로17길 57 일신건영휴먼테코 1202호","access":"7호선 어린이대공원역 800m","min":60,"km":19.4,"dep":"11:18","arr":"12:19","walk":12,"route":["57번 · 신구대학.향군회관 → 단대오거리역 (5분)","8호선 · 단대오거리 → 석촌 (17분)","9호선 · 석촌 → 봉은사 (6분)","146번 · 봉은사역 3번출구 → 화양사거리 (11분)","도보 12분"],"emp":"정규직(수습 3개월) / 인턴 3개월 후 정규직 전환 가능","career":"신입·경력 (년수 무관)","edu":"학력무관","pay":"면접 후 결정","hours":"주 5일(월~금) 10:00~18:00 · 자율 복장","duties":["제안서·사업계획서·회사소개서·발표자료(PPT)·브로슈어·홍보영상 제작","기획: 제안서 구성과 흐름 설계, 컨셉 설정","디자인: 기획 내용을 레이아웃·그래픽으로 완성","AI 툴로 이미지 보정·시안·홍보영상 제작, 인쇄 전 오류 검수","사용 툴: 일러스트레이터·인디자인·포토샵·파워포인트·AI 툴"],"req":["글과 정보를 보기 쉽게 정리하는 분","디자인 툴(Il·Id·Ps)과 PPT를 다루는 분","AI 툴을 적극 활용하고 배우려는 분","일정을 챙기며 마감까지 책임지는 분","팀원과 적극적으로 소통하는 분"],"prefer":["제안서·사업계획서를 기획·디자인해 본 경력자","여러 프로젝트를 동시에 진행해 본 분","AI 툴 사용이 능숙한 분 / 간단한 영상 편집 경험","1px도 놓치지 않는 디테일"],"welfare":["업무용 PC·모니터 제공, 인턴 기간 식대","성과 인센티브, 장기근속 포상, 온라인 교육비","대체휴무 또는 야근수당, 명절 선물","인턴 3개월 후 정규직 전환"],"submit":["사람인 입사지원 + 포트폴리오 첨부 필수","포트폴리오: 기획부터 디자인까지 참여한 작업 3점 이상, PDF 권장","팀 작업은 참여율(%)과 담당 부분 표시"],"process":["서류전형(포트폴리오 포함) → 1차 면접(실무·포트폴리오) → 최종합격","입사지원 후 사전인터뷰 작성 필요","결과는 면접 후 1주일 내 합격자 개별 연락"],"checks":[{"k":"Figma 필수","v":"없음 — 요구 문구 없음"},{"k":"퍼블리셔","v":"아님 — 제안서·편집 디자인 직무"},{"k":"편도 90분","v":"통과 · 60분"}],"fit":"제안서 기획+디자인을 한 사람이 끝까지 맡는 구조. 입찰 제안서·사업계획서·PPT가 주력인 경력과 그대로 겹치고, AI 툴 활용이 필수 평가 항목에 들어 있다.","notes":["공고 FAQ에 야근·주말 근무가 있는 편이라고 명시(대체휴무·야근수당 보상).","인담자 답변: 근무 환경 대부분 외근, 근속연수 10년 이상, 급여에 식대 포함.","3인 회사(2011년 설립, 시각디자인업)."],"extra":[{"k":"기업","v":"3명 · 2011년 설립 · 시각디자인업 · www.kyuldesign.co.kr"}],"size":"중소기업","sizeNote":"3인 · 시각디자인업","empType":"정규직","status":"접수중"},{"id":"planup","co":"(주)플랜업컴퍼니","title":"제안서·PPT 디자이너 (이벤트 부서 소속)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55797688","deadline":"2026-12-31(목) 24:00","region":"서울 강남구","addr":"서울 강남구 테헤란로25길 19 4층","access":"2호선 역삼역 200m","min":62,"km":17.7,"dep":"11:18","arr":"12:21","walk":10,"route":["57번 · 신구대학.향군회관 → 단대오거리역 (5분)","8호선 · 단대오거리 → 송파 (15분)","360번 · 송파역 → 역삼역 (20분)","도보 10분"],"emp":"정규직(수습 3개월)","career":"신입 / 경력 2년 이상","edu":"대졸(2,3년제) 이상, 졸업예정자 가능","pay":"면접 후 결정","hours":"공고에 근무시간 명시 없음","duties":["PowerPoint 기반 제안서·발표자료 디자인","핵심 메시지 시각화 및 페이지 구성","기획팀과 협업, 디자인 템플릿 관리","이벤트 부서 소속"],"req":["제안서·프레젠테이션·편집디자인 관련 경력 2년 이상","PowerPoint·Photoshop·Illustrator 활용 가능","핵심 내용을 이해하고 시각적으로 표현할 수 있는 분"],"prefer":["행사·브랜드 프로젝트 또는 입찰 제안서 디자인 경험"],"welfare":["4대보험, 연차·반차·하계휴가, 자기계발 지원","명절·생일 선물, 경조사 지원, 의료비 지원","리프레시 휴가제도, 휴양시설 지원(장기근속), 건강검진"],"submit":["자유양식 이력서 + 포트폴리오","대표 프로젝트와 본인 담당 범위를 간단히 소개","고객사 기밀·개인정보는 가린 자료로 제출 가능"],"process":["서류전형 → 실무자 면접 → 대표 인터뷰 → 처우 협의·최종 합격"],"checks":[{"k":"Figma 필수","v":"없음 — 요구 문구 없음"},{"k":"퍼블리셔","v":"아님 — 제안서·발표자료 디자인"},{"k":"편도 90분","v":"통과 · 62분"}],"fit":"PPT 제안서·발표자료가 업무의 중심이라 보유 툴과 바로 맞는다. 다만 제안서 단독이 아니라 행사(MICE) 기획팀과 붙어 일하는 자리다.","notes":["2018년 설립 MICE 전문기업(기업 컨벤션·국제회의·시상식·인센티브 프로그램 기획·운영).","근무시간이 공고에 적혀 있지 않아 면접에서 확인할 항목."],"extra":[{"k":"기업","v":"플랜업컴퍼니 · 2018년 설립 · MICE 행사 기획·운영 · planupcompany.com"}],"size":"중소기업","sizeNote":"MICE 행사기획","empType":"정규직","status":"접수중"},{"id":"pointline","co":"포인트라인","title":"제안서·프레젠테이션(PT) 디자이너 (정규직, 팀원)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55752598","deadline":"2027-01-03(일) 23:59","region":"서울 영등포구","addr":"서울 영등포구 양평로 157 선유도 투웨니퍼스트밸리 1706호","access":"9호선 선유도역 300m","min":76,"km":32.3,"dep":"11:18","arr":"12:35","walk":14,"route":["57번 · 신구대학.향군회관 → 단대오거리역 (5분)","8호선 · 단대오거리 → 석촌 (17분)","9호선 · 석촌 → 여의도 (25분)","9호선 · 여의도 → 선유도 (6분)","도보 14분"],"emp":"정규직(수습 3개월), 팀원","career":"경력무관(신입 포함) / 경력은 동종업계 경력자","edu":"고졸 이상","pay":"면접 후 결정","hours":"주 5일(월~금) 09:00~18:00 (휴게 1시간)","duties":["공공 입찰용 제안 발표 슬라이드 디자인·레이아웃 구성","사업 전략·수치·프로세스 도식화 및 인포그래픽","디자인 컨셉 수립, 톤앤매너 유지, 마스터 페이지 제작, 최종 검수"],"req":["고등학교 졸업 이상","원활한 소통·협업 능력, 능동적 업무 태도"],"prefer":["해당 직무 근무 경험","프레젠테이션 디자인 기획 능력","MS Office 파워포인트, 포토샵·일러스트레이터","ChatGPT·Gemini 등 글로벌 AI 서비스 활용 능력"],"welfare":["4대보험·퇴직연금, 연차·여름·경조 휴가","경조사비·명절 선물·귀향비","야근 시 저녁식사, 간식, 직무 교육비","자율 복장, 회식 강요 없음, 야간 교통비"],"submit":["사람인 입사지원 또는 이메일 지원","이력서 + 포트폴리오 (영문 이름 필수 기입), 자유양식"],"process":["서류전형(이력서·포트폴리오) → 대면 면접(포트폴리오 기반) → 최종 합격·처우 협의"],"checks":[{"k":"Figma 필수","v":"없음 — 우대·요건에 Figma 문구 없음"},{"k":"퍼블리셔","v":"아님 — 제안서·PT 디자인"},{"k":"편도 90분","v":"통과 · 76분 (여유 14분)"}],"fit":"공공 입찰 제안서 도식화·인포그래픽·마스터페이지가 업무 전부. 이력서 금지 표현과 무관하게 '제안서 디자이너'로 바로 지원 가능한 형태.","notes":["접수기간은 '채용 시 마감'으로 적혀 있고 사람인 마감일은 2027-01-03 23:59 — 적격자 나오면 조기 종료.","피투디디자인과 같은 건물·같은 호수(1706호)에서 동일한 공고문으로 게시. 두 곳 중 한 곳만 지원하는 편이 낫다.","인담자 답변: 내근 100%, 근속 5~7년, 대부분 야근 없음."],"extra":[{"k":"기업","v":"인쇄업 · 대표 신정화 · 2025년 매출 7억 3,215만원 · pointline-design.com"},{"k":"기업주소","v":"서울 용산구 백범로87길 54, 3층 (근무지는 영등포 선유도)"}],"size":"중소기업","sizeNote":"인쇄·제안서 디자인","empType":"정규직","status":"접수중"},{"id":"ptod","co":"피투디디자인(PtoD)","title":"제안서·프레젠테이션 디자이너 (정규직, 팀원)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55577938","deadline":"2027-01-15(금) 23:59","region":"서울 영등포구","addr":"서울 영등포구 양평로 157 선유도 투웨니퍼스트밸리 17층 1706호","access":"9호선 선유도역 300m","min":76,"km":32.3,"dep":"11:18","arr":"12:35","walk":14,"route":["57번 · 신구대학.향군회관 → 단대오거리역 (5분)","8호선 · 단대오거리 → 석촌 (17분)","9호선 · 석촌 → 여의도 (25분)","9호선 · 여의도 → 선유도 (6분)","도보 14분"],"emp":"정규직(수습 3개월), 팀원","career":"경력무관(신입 포함) / 경력은 동종업계 경력자","edu":"고졸 이상","pay":"면접 후 결정","hours":"주 5일(월~금) 09:00~18:00 (휴게 1시간)","duties":["공공 입찰용 제안 발표 슬라이드 디자인·레이아웃 구성","사업 전략·수치·프로세스 도식화 및 인포그래픽","디자인 컨셉 수립, 톤앤매너 유지, 마스터 페이지 제작, 최종 검수"],"req":["고등학교 졸업 이상","원활한 소통·협업 능력, 능동적 업무 태도"],"prefer":["해당 직무 근무 경험 / 프레젠테이션 디자인 기획 능력","MS Office 파워포인트, 포토샵·일러스트레이터","ChatGPT·Gemini 등 글로벌 AI 서비스 활용 능력"],"welfare":["4대보험·퇴직연금, 연차·여름·경조 휴가","경조사비·명절 선물·귀향비","야근 시 저녁식사, 간식, 직무 교육비","자율 복장, 회식 강요 없음, 야간 교통비"],"submit":["사람인 입사지원, 사람인 이력서 양식","이력서 + 포트폴리오 (영문 이름 필수 기입)"],"process":["서류전형(이력서·포트폴리오) → 대면 면접(포트폴리오 기반) → 최종 합격·처우 협의"],"checks":[{"k":"Figma 필수","v":"없음 — 우대·요건에 Figma 문구 없음"},{"k":"퍼블리셔","v":"아님 — 제안서·PT 디자인"},{"k":"편도 90분","v":"통과 · 76분 (여유 14분)"}],"fit":"포인트라인과 같은 공고문·같은 근무지. 마감이 12일 더 늦어 지원 시점을 뒤로 미룰 수 있다는 차이만 있다.","notes":["포인트라인과 동일 JD·동일 호수(1706호). 기업주소는 용산구 백범로87길 54 4층.","지원 시 사람인 이력서 양식 사용."],"extra":[{"k":"기업","v":"시각 디자인업 · 대표 신형승 · 2025년 매출 2억 4,927만원"}],"size":"중소기업","sizeNote":"시각 디자인업","empType":"정규직","status":"접수중"},{"id":"dot","co":"도트그래픽(주)","title":"기업 제안서 디자이너 (경력직, 정규직)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55635853","deadline":"2026-12-20(일) 23:59","region":"서울 관악구","addr":"서울 관악구 봉천로62길 5 옥산빌딩 5층","access":"2호선 낙성대역 500m","min":81,"km":25.5,"dep":"11:18","arr":"12:39","walk":7,"route":["57번 · 신구대학.향군회관 → 단대오거리역 (5분)","452번 · 단대오거리역 → 백백사거리 (45분)","641번 · 백백사거리 → 낙성대입구 (20분)","도보 7분"],"emp":"정규직(수습 4개월)","career":"경력 1년 이상","edu":"대졸(2,3년제) 이상","pay":"면접 후 결정","hours":"주 5일(월~금) 08:30~17:30","duties":["상세요강이 이미지로만 게시되어 담당업무 문구는 텍스트로 확인하지 못함","공고 태그·기업 사이트(dotppt.co.kr) 기준 제안서·편집·표지 디자인 직무"],"req":["경력 1년 이상 / 대졸(2,3년제) 이상","그 외 자격요건 문구는 원문 이미지에서 확인 필요"],"prefer":["공고에 별도 우대 문구 없음(이미지 게시)"],"welfare":["공고에 복리후생 문구 없음(이미지 게시)"],"submit":["사람인 입사지원, 사람인 이력서 양식","담당자 연락처는 원문 공고 참조"],"process":["전형 절차는 원문 이미지에서 확인 필요"],"checks":[{"k":"Figma 필수","v":"확인 불가 — 텍스트 요건 없음(이미지)"},{"k":"퍼블리셔","v":"아님 — 제안서 디자인 직무"},{"k":"편도 90분","v":"통과 · 81분 (여유 9분)"}],"fit":"제안서 디자인 정규직에 08:30~17:30 근무. 마감이 12/20로 가장 가깝고 90분에 가까워, 후보 중 우선순위는 낮다.","notes":["상세요강이 이미지 4장으로만 올라와 세부 업무·요건을 글자로 확보하지 못함. 지원 전 원문 이미지 1회 확인 필요.","3인 회사(2020년 설립, 시각 디자인업, 2025년 매출 6억 5,709만원)."],"extra":[{"k":"기업","v":"3명 · 2020년 설립 · 시각 디자인업 · dotppt.co.kr"}],"size":"중소기업","sizeNote":"3인 · 시각 디자인업","empType":"정규직","status":"접수중"}],"excluded":[{"co":"(주)헤루","title":"BX/BI 브랜드 디자인 PM","region":"서울 동대문구 청계천로 471","deadline":"2027-01-01","min":83,"empType":"정규직","size":"중소기업","reason":"Figma 요구","detail":"자격요건에 'Adobe Illustrator, Photoshop, Figma 등 디자인 툴 활용에 능숙'이 들어 있어 Figma 필수 제외 기준에 해당. 연봉 3,000~4,000만원, 경력 2년↑, 83분."},{"co":"(주)고메드갤러리아","title":"제안서 디자이너 경력 채용","region":"서울 강남구","deadline":"2026-12-27","min":54,"empType":"정규직","size":"대기업","reason":"경력 상한(표기 불일치)","detail":"사람인은 경력 2~7년, 잡코리아는 경력 3년↑으로 표기가 갈린다. 상한이 있으면 15년 5개월은 지원 불가 — 원문 확인 전 제외."},{"co":"(주)에스비에스아이","title":"SBSi 웹 디자인 계약직 사원 채용","region":"서울 마포구","deadline":"2026-12-13","min":null,"empType":"계약직","size":"대기업","reason":"경력 상한","detail":"경력 3~5년 상한. 계약직 웹디자인이라 직무도 제안서·프레젠테이션과 거리가 있다."},{"co":"(주)신세계인터내셔날","title":"골프 브랜드 디자이너 계약직","region":"서울 강남구","deadline":"2026-12-26","min":null,"empType":"계약직","size":"대기업","reason":"직무 불일치","detail":"의상·패션 디자인 직무(경력 8~13년). 계약직이지만 의류 디자인이라 지원선이 아니다."},{"co":"(주)이노션","title":"3D 컨텐츠 제작 플랫폼 기획","region":"서울 강남구","deadline":"2026-12-29","min":null,"empType":"정규직","size":"대기업","reason":"직무 불일치 + 경력 상한","detail":"Unreal·개발PM 중심의 플랫폼 기획(경력 6~14년). 제안서·프레젠테이션 디자인 직무가 아니다."},{"co":"(주)아이디얼리티","title":"건축입찰사업 기술제안서 편집디자인 / 기업 브랜드 디자이너","region":"서울 강남구 테헤란로108길 19 (삼성역 300m)","deadline":"2027-01-09","min":54,"reason":"전공 요건 미달","detail":"자격요건에 전공 건축·토목·조경·도시공학 필수. 경력 5~15년·정규직·거리 54분은 맞지만 전공에서 걸린다."},{"co":"(주)제이디원","title":"제안서(PPT)·편집디자인 전문 디자이너","region":"서울 금천구 디지털로 178 (가산디지털단지역 800m)","deadline":"2026-12-13","min":101,"reason":"편도 90분 초과 + 경력 상한","detail":"집에서 101분. 경력 3~10년으로 상한도 15년 5개월보다 낮다."},{"co":"(주)크리에이티브애드창","title":"센스있는 편집디자이너","region":"서울 성동구 성수일로12길 26 (성수역 500m)","deadline":"2027-01-08","min":null,"reason":"경력 상한","detail":"경력 1~3년, 사원 직급. 거리(성수)는 결디자인과 같은 권역이라 통과하지만 경력 상한에 걸린다."},{"co":"(주)데이터누리","title":"제안서 디자인 경력자","region":"서울 강서구","deadline":"2026-12-19","min":null,"reason":"경력 상한","detail":"경력 2~5년."},{"co":"(주)퀀텀에이아이","title":"[AX] 제안서부터 디자인까지 프로덕트 기획자","region":"서울 중구","deadline":"2027-01-19","min":null,"reason":"경력 상한 + 직무 성격","detail":"경력 3~10년. 제안서 디자인보다 프로덕트 기획 비중이 큰 자리."},{"co":"(주)하이디퍼런스","title":"디지털 광고대행사 디자이너","region":"서울 강남구","deadline":"2026-12-31","min":null,"reason":"경력 상한","detail":"경력 5~10년. 제안서 직무가 아닌 광고 디자인."},{"co":"주식회사씨앤케이템프 / 에이치알서비스(주) / 유원커리어센터","title":"삼성역·강남 제안서·홍보물 디자인 (파견)","region":"서울 강남구","deadline":"2026-12-26 ~ 2027-01-09","min":null,"reason":"파견·아웃소싱","detail":"연봉 3,600만원 표기 파견직. 정규직 지원선과 성격이 달라 후순위."},{"co":"(주)한국이에스지인증협회","title":"제안서 전문 디자이너(시각 디자이너)","region":"세종특별자치시","deadline":"2027-01-09","min":null,"reason":"지역","detail":"서울·경기 통근 범위 밖."},{"co":"쿠쿠전자 (기존 지원·불합격)","title":"4분기 정기채용","region":"서울 금천구 디지털로10길 151","deadline":"종료","min":91,"reason":"편도 90분 초과 + 불합격","detail":"집에서 91분. 11/30 서류 불합격으로 종료."}],"pipeline":{"hanwha":{"min":48,"label":"48분","route":"57번 → 동부콜론APT · 76번 → 판교역"},"kim":{"min":81,"label":"81분","route":"57번 → 단대오거리 · 8호선 → 가락시장 · 3호선 → 경복궁"},"keona":{"min":47,"label":"47분","route":"57번 → 단대오거리 · 8호선 → 강동구청"},"booster":{"min":52,"label":"52분","route":"57번 → 단대오거리 · 452번 → 가천대 · 분당선 → 한티 · 147번 → 역삼"},"with":{"min":61,"label":"61분","route":"가천대까지 동일 · 분당선 → 한티 · 147번 → 압구정"},"itnc":{"min":55,"label":"55분","route":"57번 → 단대오거리 · 452번 → 한국교육개발원입구"},"cuckoo":{"min":91,"label":"91분","route":"9호선 여의도 · 503번 → 금천패션아울렛"},"ieum":{"min":null,"label":"미확인","route":"동명 회사가 여러 곳이라 근무지 특정 실패"}},"stable":[{"id":"hanwha","co":"한화시스템(방산)","size":"대기업","sizeNote":"한화그룹 방산 계열 · 4,855명(2025 사업보고서)","title":"1차 대면 PT 면접 — 발표자료(PPT) 제작 직무","url":"","empType":"계약직","emp":"계약직(판교 근무, 사람인 공고 기준)","status":"진행중","stage":"12/09 서류 합격 · 면접 예정","deadline":"면접 일자·장소는 한화인 확인","region":"경기 성남 분당","addr":"성남시 분당구 판교역로 188","access":"판교역 인근","min":48,"route":["57번 → 동부콜론APT","76번 → 판교역","도보"],"duties":["5분 내외 발표용 PPT 5장 내외 제작 후 PDF 제출","보안유지서약서·영업비밀 체크리스트 PDF를 면접 D-2까지 한화인에 제출","신원진술서·관련 설문 제출 (메일 안내 기준 12/13 주말 마감)","12/14 10:00 전화 알림 · 10:30 역량검사"],"req":["면접 일자·장소는 한화인 마이페이지에서 확인","복장: 비즈니스 캐주얼"],"prefer":[],"welfare":[],"submit":["한화인 마이페이지 업로드"],"process":["서류 합격 → 1차 대면 PT 면접 → 이후 전형"],"fit":"이미 서류를 통과한 유일한 건. 계약직이지만 방산 사업 제안·발표 자료 경력과 직접 맞닿아 있다.","notes":["고용형태는 사람인 공고 기준 계약직(판교).","PT·서약서·신원조회·역량검사가 12/13~14에 몰려 있다.","면접 일자·장소는 아직 확인되지 않음 — 한화인 마이페이지 확인 필요."],"checks":[{"k":"고용형태","v":"계약직"},{"k":"편도 90분","v":"통과 · 48분"},{"k":"진행 단계","v":"서류 합격 · 면접 예정"}],"extra":[{"k":"기업","v":"한화시스템(방산) · 판교"}]},{"id":"kim","co":"김앤장 법률사무소","size":"법무법인","sizeNote":"대형 법무법인 · 전문인력 2,200명","title":"프레젠테이션 작성 및 디자인 (경력)","url":"","empType":"확인 필요","emp":"고용형태는 마감된 원문 기준으로 확인하지 못함","status":"진행중","stage":"12/05 접수 · 결과 대기","deadline":"12/06 마감(접수 완료)","region":"서울 종로","addr":"서울 종로구 사직로8길 39","access":"3호선 경복궁역 인근","min":81,"route":["57번 → 단대오거리","8호선 → 가락시장","3호선 → 경복궁","도보"],"duties":["법무법인 제안서·프레젠테이션 작성 및 디자인"],"req":[],"prefer":[],"welfare":[],"submit":[],"process":["접수 완료 → 서류 결과 대기"],"fit":"대형 법무법인. 접수는 끝났고 결과만 기다리는 상태다.","notes":["12/05 접수 확인 메일 수신.","마감된 공고라 고용형태·세부 요건은 원문에서 확인하지 못했다."],"checks":[{"k":"고용형태","v":"원문 확인 필요"},{"k":"편도 90분","v":"통과 · 81분"},{"k":"상태","v":"접수 완료"}],"extra":[{"k":"기업","v":"김앤장 법률사무소 · 종로"}]},{"id":"nonghyup","co":"㈜농협홍삼","size":"대기업","sizeNote":"농협 계열 · 110명 · 매출 664억","title":"온라인 마케팅 및 디자인 (경력)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55630804","empType":"계약직","emp":"계약직(기간제, 정규직 전환 가능)","status":"접수중","deadline":"2027-01-19(화) 23:59","region":"서울 송파","addr":"서울 송파구 오금로 58 잠실 아이 스페이스","access":"8호선 잠실역 500m","min":37,"km":12.1,"dep":"07:00","arr":"07:38","walk":5,"route":["57번 · 신구대학.향군회관 → 단대오거리역 (4분)","8호선 · 단대오거리 → 잠실 (20분)","도보 5분"],"duties":["온라인 마케팅·콘텐츠 운영 (상세요강이 이미지로 게시 — 세부 업무는 원문 확인 필요)","상세페이지·썸네일 등 콘텐츠 디자인","디지털·바이럴 마케팅"],"req":["경력 3년 이상","대졸(2,3년제) 이상","Adobe Photoshop, Illustrator"],"prefer":["상세요강이 이미지로만 게시되어 우대사항 문구는 확인하지 못함"],"welfare":["건강검진, 의료비 지원, 경조사 지원, 단체 상해보험","성과급, 연차수당, 4대 보험","연차·Refresh 휴가"],"submit":["사람인 입사지원 (사람인 이력서 양식)"],"process":["서류 → 면접 → 최종 (공고에 상세 절차 미기재)"],"fit":"안정권 기업 중 집에서 가장 가까운 37분. 계약직 기간제이나 정규직 전환 가능 조건이 붙어 있다.","notes":["계약직(기간제) — 정규직 전환 가능 문구 있음.","상세요강이 이미지로만 올라와 담당업무·우대 세부는 지원 전 원문 이미지 확인 필요.","직급 계장·대리, 주 5일(월~금).","경력 상한 없음(3년 이상)."],"checks":[{"k":"고용형태","v":"계약직(기간제)"},{"k":"Figma 필수","v":"없음 — 요구 문구 없음"},{"k":"편도 90분","v":"통과 · 37분"}],"extra":[{"k":"기업","v":"(주)농협홍삼 · 2002년 설립 · 인삼식품 제조 · 110명 · 매출 664억"}]},{"id":"onetoplan","co":"㈜온투원","size":"강소기업","sizeNote":"잡코리아 강소기업 · 50명 이하 · 응용SW","title":"B2B·공공 제안서 기획자 & 프레젠테이션 에디터 (경력)","url":"https://www.jobkorea.co.kr/Recruit/GI_Read/50519135","empType":"정규직","emp":"정규직","status":"접수중","deadline":"2027-01-01(금)","region":"서울 서초","addr":"서울 서초구 매헌로8길 39 희경재단 204호","access":"신분당선 양재시민의숲역 인근","min":62,"km":14.3,"dep":"07:00","arr":"07:58","walk":9,"route":["60번 → 남위례역 (13분)","9202번 → 매헌시민의숲 (18분)","도보 9분"],"duties":["공공·기업 고객 대상 제안 전략 수립, 제안요청서(RFP) 분석","제안서 구성·핵심 메시지 기획","프레젠테이션 자료 편집·완성도 향상","AI·SW 기술과 국방·통신 도메인 아키텍처를 사업계획서·IR 자료로 시각화","기술 초안을 논리 구조·인포그래픽으로 완성"],"req":["경력 2년 이상 또는 이에 준하는 포트폴리오","제안서·사업계획서·IR 덱·기술 백서 편집 및 PT 디자인 경험","IT·SW·AI 기본 이해, 개발자와 소통 가능","PowerPoint 레이아웃·도식화 능숙","포트폴리오 필수(본인 기여도 명시)"],"prefer":["국방·통신·공공기관 입찰 제안서(RFP) 작성·수주 경험","IT·AI 스타트업·SI에서 기술 제안서·IR 덱 전담","한글(HWP)·Word·PPT 기반 사업계획서 편집","SI 프로젝트 장표 제작·문서 구조화"],"welfare":["공고에 별도 복리후생 문구 없음"],"submit":["잡코리아 즉시지원, 포트폴리오 첨부"],"process":["지원서 검토 → 1차 면접 → 최종합격"],"fit":"국방·통신 도메인 제안서를 시각화하는 자리로, 방산 SI 제안서 경력과 가장 직접적으로 겹친다.","notes":["마감 2027-01-01, 지원자 3명(12/13 기준).","같은 회사가 문서·PPT 디자인 공고(마감 01/02)를 함께 게시 — 한 곳만 지원 권장.","서초 양재동 근무, 62분."],"checks":[{"k":"고용형태","v":"정규직"},{"k":"Figma 필수","v":"없음"},{"k":"편도 90분","v":"통과 · 62분"}],"extra":[{"k":"기업","v":"㈜온투원 · 응용 SW 개발·공급 · 50명 이하"}]},{"id":"onetodoc","co":"㈜온투원","size":"강소기업","sizeNote":"잡코리아 강소기업 · 50명 이하 · 응용SW","title":"문서·PPT 및 그래픽 디자인 전문가 (경력)","url":"https://www.jobkorea.co.kr/Recruit/GI_Read/50519177","empType":"정규직","emp":"정규직(수습 3개월)","status":"접수중","deadline":"2027-01-02(토)","region":"서울 서초","addr":"서울 서초구 매헌로8길 39 희경재단 204호","access":"신분당선 양재시민의숲역 인근","min":62,"km":14.3,"dep":"07:00","arr":"07:58","walk":9,"route":["60번 → 남위례역 (13분)","9202번 → 매헌시민의숲 (18분)","도보 9분"],"duties":["한글(HWP)·Word 기반 제안서·사업계획서·기술보고서 제작·편집","PowerPoint 기반 제안서·IR·기술 발표자료 디자인","인포그래픽·시스템 구성도·아키텍처·프로세스 시각화","브로슈어·배너·포스터 등 온·오프라인 디자인","문서·PPT 템플릿 및 디자인 가이드 제작·관리"],"req":["경력 4년 이상, 학력무관","한글·MS Word 전문 편집 능력","PowerPoint 고급 디자인 역량","Illustrator·Photoshop 활용","정보 구조화·시각 표현 능력, 포트폴리오 제출"],"prefer":[],"welfare":["공고에 별도 복리후생 문구 없음"],"submit":["잡코리아 즉시지원"],"process":["지원서 검토 → 1차 면접 → 최종합격"],"fit":"제안서 문서 편집과 PPT 템플릿·가이드 관리가 중심. 문서 구조화 경험을 그대로 쓸 수 있다.","notes":["마감 2027-01-02, 지원자 5명(12/13 기준).","제안서 기획 공고와 업무가 겹침 — 한 곳만 지원 권장."],"checks":[{"k":"고용형태","v":"정규직"},{"k":"Figma 필수","v":"없음"},{"k":"편도 90분","v":"통과 · 62분"}],"extra":[{"k":"기업","v":"㈜온투원 · 응용 SW 개발·공급 · 50명 이하"}]},{"id":"kfns","co":"케이에프앤에스㈜","size":"중견기업","sizeNote":"KT그룹 파견채용 협력사 · 1,250명 · 매출 710억","title":"[제안서 디자인/템플릿/포스터] KT광화문 디자이너","url":"https://www.jobkorea.co.kr/Recruit/GI_Read/50289730","empType":"계약직(파견)","emp":"파견직 12개월(1년 계약 + 1년 연장, 실근무기업 KT)","status":"접수중","deadline":"2027-01-01(금)","region":"서울 종로","addr":"서울 종로구 세종대로 178 KT광화문빌딩 West","access":"5호선 광화문역 200m","min":76,"km":30.9,"dep":"07:00","arr":"08:16","walk":3,"route":["57번 → 단대오거리역 (4분)","8호선 → 천호 (26분)","5호선 → 광화문 (28분)","도보 3분"],"duties":["B2B 고객 입찰사업 발표자료 템플릿 GD","공공기관 발표자료 템플릿 GD","제안서 템플릿 GD, 업무보고 GD","포스터·이미지 제작"],"req":["PPT·Photoshop·Illustrator 능숙","MS Office·PC 활용","포트폴리오 필수"],"prefer":["기업·공공기관 제안서·PT 디자인 경험","관련 자격증","즉시 근무 가능"],"welfare":["4대 보험, 퇴직금(1년 이상)","연차 미사용 수당, 명절·생일·창립일 5만원","건강검진 추가 지원, 경조사 지원"],"submit":["잡코리아 즉시지원 또는 이메일"],"process":["서류 → 1차 면접(실무) → 2차 면접(필요 시) → 최종"],"fit":"하는 일은 제안서 템플릿·발표자료 GD로 정확히 맞지만, KT 협력사 소속 파견 계약직이라 정규직 지원선과 성격이 다르다.","notes":["파견직(최장 2년) — 소속은 케이에프앤에스, 실근무기업은 KT.","고정급여 월 3,199,740원(세전), 09:00~18:00.","기존 기준(파견·아웃소싱 후순위)에 해당 — 참고용으로만 둔다.","지원자 43명(12/13 기준)."],"checks":[{"k":"고용형태","v":"계약직(파견)"},{"k":"Figma 필수","v":"없음"},{"k":"편도 90분","v":"통과 · 76분"}],"extra":[{"k":"기업","v":"케이에프앤에스㈜ · 2009년 설립 · 시설관리·아웃소싱 · 1,250명"}]},{"id":"daewoong","co":"주식회사 대웅개발","size":"대기업 계열","sizeNote":"대웅제약 계열 · 80명 · 매출 62억","title":"브랜드 광고/편집 디자이너 (경력)","url":"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55794766","empType":"정규직","emp":"정규직(수습 12주, 급여 100%)","status":"접수중","deadline":"2027-01-31(일) 23:59","region":"서울 강남","addr":"서울 강남구 봉은사로 640 에스빌딩","access":"9호선 봉은사역 500m","min":60,"km":18.0,"dep":"07:00","arr":"08:01","walk":1,"route":["57번 · 신구대학.향군회관 → 모란역 (14분)","분당선 · 모란 → 대모산입구 (15분)","강남01 · 대치아파트 → 삼성웨딩홀 (11분)","도보 1분"],"duties":["대웅제약 전문의약품 BI·광고·홍보물 디자인","제품 BI·브로셔·광고 키비주얼","전문의 대상 심포지엄 부스·홍보·판촉물","디지털 헬스케어 디바이스 캐릭터·BI·홍보물","닥터빌 웨비나·컨퍼런스·온오프라인 콘텐츠 디자인","대웅그룹 브랜드 표준·디자인 가이드, 굿즈 개발"],"req":["디자인 포트폴리오 필수","경력 2년 이상","컨셉 기반 광고 그래픽 작업 능력","Photoshop·Illustrator·InDesign 능숙"],"prefer":["건강·의료·헬스케어 관심","AI 활용 역량","연차·나이 무관 능력 기준 승진·보상"],"welfare":["중식 무료 제공","평균 10~15일 휴가","비즈니스 캐주얼"],"submit":["사람인 입사지원 + 디자인 포트폴리오 필수"],"process":["서류 → 인적성검사 → 면접 → 처우·입사일 협의 → 최종"],"fit":"브랜드·광고·편집과 오프라인 행사물까지 한 사람이 다루는 자리. 브랜딩·인쇄·3D 시각화 경험을 포트폴리오로 묶어 내기 좋다.","notes":["마감 2027-01-31, 접수 시작 12/09.","경력 상한 없음(2년 이상).","인적성검사 단계가 있다.","주 5일 08:30~17:30."],"checks":[{"k":"고용형태","v":"정규직"},{"k":"Figma 필수","v":"없음 — Ps·Ai·Id 요구"},{"k":"편도 90분","v":"통과 · 60분"}],"extra":[{"k":"기업","v":"주식회사 대웅개발 · 2003년 설립 · 80명 · 매출 62억 · 대웅제약빌딩"}]}]};</script>
+<script>
+/* 안정권 기업·추천 공고 렌더링 공용 모듈 — 세 안이 같은 데이터·같은 배지·같은 공유 문구를 쓴다 */
+(function () {
+  var R = window.REC_DATA || { recs: [], stable: [], excluded: [], pipeline: {} };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function ul(arr) {
+    if (!arr || !arr.length) return '';
+    return '<ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
+  function sec(title, arr) {
+    if (!arr || !arr.length) return '';
+    return '<section class="rec-sec"><h4>' + esc(title) + '</h4>' + ul(arr) + '</section>';
+  }
+  function kv(rows) {
+    return '<dl class="rec-kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) {
+      return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+  function move(r) {
+    var legs = (r.route || []).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
+    var meta = '집에서 편도';
+    if (r.km) meta += ' · ' + esc(r.km) + 'km';
+    if (r.dep && r.arr) meta += ' · ' + esc(r.dep) + ' 출발 → ' + esc(r.arr) + ' 도착';
+    return '<section class="rec-move">' +
+      '<div class="move-top"><span class="move-min">' + esc(r.min) + '<i>분</i></span>' +
+      '<span class="move-meta">' + meta + '<br>대중교통, 2026-12-13 기준 추정</span></div>' +
+      '<ol class="move-legs">' + legs + '</ol>' +
+      '<p class="move-addr">' + esc(r.addr) + '<br><span>' + esc(r.access) + '</span></p>' +
+      '<p class="move-note">90분 기준 대비 ' + (90 - r.min) + '분 여유</p>' +
+      '</section>';
+  }
+  function checks(r) {
+    return '<section class="rec-checks">' + (r.checks || []).map(function (c) {
+      var bad = /초과|미달|불가/.test(c.v);
+      return '<div class="chk ' + (bad ? 'chk-bad' : 'chk-ok') + '"><span>' + esc(c.k) + '</span><b>' + esc(c.v) + '</b></div>';
+    }).join('') + '</section>';
+  }
+
+  /* ---------- 배지 ---------- */
+  function statusClass(s) {
+    return s === '채용예정' ? 'is-upcoming' : s === '진행중' ? 'is-live' : s === '마감' ? 'is-closed' : 'is-open';
+  }
+  function isContract(t) { return /계약|파견|기간제|위촉/.test(t || ''); }
+  function badges(r) {
+    var out = [];
+    out.push('<span class="jb jb-size">' + esc(sizeLabel(r)) + '</span>');
+    if (r.empType) out.push('<span class="jb jb-emp' + (isContract(r.empType) ? ' is-contract' : '') + '">' + esc(r.empType) + '</span>');
+    if (r.status) out.push('<span class="jb jb-state ' + statusClass(r.status) + '">' + esc(r.status) + '</span>');
+    return '<span class="jbadges">' + out.join('') + '</span>';
+  }
+
+  /* 기업 규모 옆에 인원수를 붙인다. 데이터에 없으면 '인원 확인 필요'. */
+  function people(r) {
+    var src = (r.sizeNote || '') + ' ' + (r.extra || []).map(function (e) { return e.v; }).join(' ');
+    if (/50명\s*이하/.test(src)) return '50명 이하';
+    var m = src.match(/(\d[\d,]*)\s*명/);
+    return m ? m[1] + '명' : '';
+  }
+  function sizeLabel(r) {
+    if (!r.size) return '규모 확인 필요';
+    var p = people(r);
+    return r.size + ' · ' + (p || '인원 확인 필요');
+  }
+
+  /* ---------- D-day ---------- */
+  function daysLeft(d) {
+    var m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    var t = new Date(+m[1], +m[2] - 1, +m[3]);
+    var n = new Date(); n.setHours(0, 0, 0, 0);
+    return Math.round((t - n) / 86400000);
+  }
+  function dday(r) {
+    if (r.dday) return r.dday;
+    var d = daysLeft(r.deadline);
+    if (d === null) return '';
+    return d > 0 ? 'D-' + d : d === 0 ? 'D-Day' : '마감';
+  }
+
+  /* ---------- AI 요청 공유 ---------- */
+  var REQUEST = '이 공고 기준으로 내 경력(15년 5개월, PPT/제안서/브랜딩/웹빌더)에 맞춘 지원서·이력서 상단 블록 초안을 작성해 줘.';
+  function joinList(a, n) { return (a || []).slice(0, n).join(' / '); }
+  function shareText(r) {
+    var L = [];
+    L.push('[공고 요약]');
+    L.push('· 기업: ' + r.co + (r.size ? ' (' + r.size + (r.sizeNote ? ' · ' + r.sizeNote : '') + ')' : ''));
+    L.push('· 공고: ' + r.title);
+    L.push('· 고용형태: ' + (r.emp || r.empType || '확인 필요'));
+    L.push('· 상태: ' + (r.status || '접수중') + (r.deadline ? ' · ' + r.deadline + ' 마감' : ''));
+    if (r.stage) L.push('· 진행: ' + r.stage);
+    if (r.min) L.push('· 이동: 집(성남 중원구)에서 대중교통 편도 ' + r.min + '분' + (r.access ? ' · ' + r.access : ''));
+    if (r.url) L.push('· 원문: ' + r.url);
+    if (r.duties && r.duties.length) L.push('· 담당업무: ' + joinList(r.duties, 5));
+    if (r.req && r.req.length) L.push('· 자격요건: ' + joinList(r.req, 5));
+    if (r.prefer && r.prefer.length) L.push('· 우대사항: ' + joinList(r.prefer, 3));
+    L.push('');
+    L.push(REQUEST);
+    return L.join('\n');
+  }
+  function toast(msg) {
+    var t = document.getElementById('recToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'recToast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;padding:14px 20px;border-radius:10px;background:#111;color:#fff;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .18s;max-width:88vw;text-align:center;pointer-events:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity = '1';
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.style.opacity = '0'; }, 2400);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); res();
+      } catch (e) { rej(e); }
+    });
+  }
+  function share(r) {
+    if (!r) return;
+    var text = shareText(r);
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (mobile && navigator.share) {
+      navigator.share({ title: r.co + ' · ' + r.title, text: text }).catch(function () {
+        copyText(text).then(function () { toast('복사되었습니다. AI에게 붙여넣으세요.'); });
+      });
+      return;
+    }
+    copyText(text).then(function () {
+      toast('복사되었습니다. AI에게 붙여넣으세요.');
+    }).catch(function () {
+      toast('복사하지 못했습니다. 다시 눌러 주세요.');
+    });
+  }
+
+  function find(id) {
+    var all = (R.stable || []).concat(R.recs || []);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  /* ---------- 상세 ---------- */
+  function detail(r) {
+    var extras = (r.extra || []).map(function (e) {
+      return '<div><dt>' + esc(e.k) + '</dt><dd>' + esc(e.v) + '</dd></div>';
+    }).join('');
+    return '<div class="rec-detail">' +
+      '<p class="rec-crumb">' + esc(dday(r)) + (r.deadline ? ' · ' + esc(dl(r)) : '') + ' · ' + esc(r.region) + '</p>' +
+      '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
+      '<p class="rec-co">' + esc(r.co) + '</p>' +
+      badges(r) +
+      '<p class="rec-fit rec-fit-top">' + esc(r.fit) + '</p>' +
+      '<div class="rec-share-row"><button type="button" class="rec-share" data-share="' + esc(r.id) + '">AI 요청 공유 · 복사</button></div>' +
+      sec('주요 업무', r.duties) + sec('자격요건', r.req) + sec('우대사항', r.prefer) +
+      checks(r) +
+      kv([['기업규모', (r.size || '확인 필요') + (r.sizeNote ? ' · ' + r.sizeNote : '')], ['고용형태', r.emp], ['상태', r.status], ['진행', r.stage], ['경력', r.career], ['학력', r.edu], ['급여', r.pay], ['근무시간', r.hours]]) +
+      (r.notes && r.notes.length ? '<section class="rec-sec rec-notes"><h4>지원 전 확인</h4>' + ul(r.notes) + '</section>' : '') +
+      sec('복리후생·근무환경', r.welfare) + sec('접수방법·제출서류', r.submit) + sec('전형절차', r.process) +
+      (extras ? '<dl class="rec-kv rec-extra">' + extras + '</dl>' : '') +
+      (r.url ? '<a class="rec-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">원문 공고 열기 →</a>' : '<p class="rec-nolink">원문 링크 없음 — 지원 사이트(한화인 등)에서 확인</p>') +
+      '<h4 class="rec-sec rec-sec-title">이동 경로</h4>' + move(r) +
+      '</div>';
+  }
+
+  function shortDate(d) {
+    var m = String(d).match(/\d{4}-(\d{2})-(\d{2})/);
+    return m ? m[1] + '-' + m[2] : String(d);
+  }
+  function dl(r) {
+    var t = String(r.deadline || '');
+    return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
+  }
+  function card(r) {
+    return '<article class="rec-card" data-rec-card="' + esc(r.id) + '">' +
+      '<button type="button" class="rc-open" data-rec="' + esc(r.id) + '">' +
+      '<span class="rc-head"><b>' + esc(r.co) + '</b><em class="rc-dday">' + esc(dday(r)) + '</em></span>' +
+      '<span class="rc-title">' + esc(r.title) + '</span>' +
+      badges(r) +
+      '<span class="rc-foot"><span class="rc-min">' + esc(r.min) + '분</span>' +
+      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + '</span></span>' +
+      '</button>' +
+      '<button type="button" class="rc-skip" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 스킵">스킵</button>' +
+      '</article>';
+  }
+
+  function exclList() {
+    return (R.excluded || []).map(function (e) {
+      return '<li><b>' + esc(e.co) + '</b> <span class="ex-title">' + esc(e.title) + '</span>' +
+        (e.empType ? '<span class="ex-emp' + (isContract(e.empType) ? ' is-contract' : '') + '">' + esc(e.empType) + '</span>' : '') +
+        '<span class="ex-meta">' + esc(e.region) + ' · ' + esc(e.deadline) + (e.min ? ' · ' + esc(e.min) + '분' : '') + '</span>' +
+        '<span class="ex-reason">' + esc(e.reason) + '</span>' +
+        '<span class="ex-detail">' + esc(e.detail) + '</span></li>';
+    }).join('');
+  }
+
+  /* ---------- 안정권 기업 목록 ---------- */
+  var SFILTERS = [
+    { k: 'all', t: '전체' },
+    { k: '접수중', t: '접수중' },
+    { k: '진행중', t: '진행중' },
+    { k: '채용예정', t: '채용예정' },
+    { k: '계약직', t: '계약직' }
+  ];
+  var sfilter = 'all';
+  function pass(r) {
+    if (sfilter === 'all') return true;
+    if (sfilter === '계약직') return isContract(r.empType);
+    return r.status === sfilter;
+  }
+  function stableCard(r) {
+    return '<article class="stable-card" data-stable="' + esc(r.id) + '" tabindex="0" role="button" aria-label="' + esc(r.co) + ' 상세">' +
+      '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r)) + '</span></div>' +
+      '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
+      '<p class="sc-title">' + esc(r.title) + '</p>' +
+      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(dl(r)) : '') + '</p>' +
+      '<div class="sc-foot"><span class="sc-stage">' + esc(r.stage || (r.emp || '')) + '</span>' +
+      '<button type="button" class="sc-share" data-share="' + esc(r.id) + '">AI 요청</button></div>' +
+      '</article>';
+  }
+  function renderStable() {
+    var wrap = document.getElementById('stableList');
+    var fwrap = document.getElementById('stableFilters');
+    if (!wrap || !fwrap) return;
+    var items = R.stable || [];
+    fwrap.innerHTML = SFILTERS.map(function (f) {
+      var n = f.k === 'all' ? items.length : items.filter(function (r) {
+        return f.k === '계약직' ? isContract(r.empType) : r.status === f.k;
+      }).length;
+      return '<button type="button" class="stable-chip' + (sfilter === f.k ? ' on' : '') + '" data-sf="' + esc(f.k) + '">' +
+        esc(f.t) + '<i>' + n + '</i></button>';
+    }).join('');
+    var shown = items.filter(pass);
+    if (!shown.length) {
+      wrap.innerHTML = '<p class="stable-empty">' +
+        (sfilter === '채용예정'
+          ? '지금 확인된 채용예정 공고는 없습니다. 대기업 정기공채·상시 인재풀이 열리면 여기에 표시합니다.'
+          : '조건에 맞는 공고가 없습니다.') + '</p>';
+    } else {
+      wrap.innerHTML = shown.map(stableCard).join('');
+    }
+    Array.prototype.forEach.call(fwrap.querySelectorAll('[data-sf]'), function (b) {
+      b.addEventListener('click', function () { sfilter = b.getAttribute('data-sf'); renderStable(); });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-stable]'), function (el) {
+      function open() { if (window.openJobDetail) window.openJobDetail(el.getAttribute('data-stable')); }
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }
+
+  /* 공유 클릭은 문서 단위로 한 번만 처리 */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-share]') : null;
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    share(find(el.getAttribute('data-share')));
+  }, true);
+
+  window.RecUI = {
+    data: R, esc: esc, detail: detail, card: card, exclList: exclList, ul: ul, sec: sec, kv: kv,
+    badges: badges, dday: dday, find: find, share: share, shareText: shareText, toast: toast,
+    renderStable: renderStable
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderStable);
+  else renderStable();
+})();
+
+</script>
+<script>
+(function () {
+  var KEY = 'job_agent_theme';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.getElementById('btnTheme');
+    b.textContent = t === 'dark' ? '라이트 모드' : '다크 모드';
+    b.setAttribute('aria-label', t === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+  }
+  var theme = 'light';
+  try { theme = localStorage.getItem(KEY) || 'light'; } catch (e) {}
+  applyTheme(theme);
+  document.getElementById('btnTheme').addEventListener('click', function () {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  var REC_KEY = 'job_agent_rec_state';
+  var SKIP_KEY = 'job_agent_skipped_v1';
+  function recState() { try { return JSON.parse(localStorage.getItem(REC_KEY) || '{}'); } catch (e) { return {}; } }
+  function setRecState(id, v) {
+    var s = recState();
+    if (s[id] === v) delete s[id]; else s[id] = v;
+    localStorage.setItem(REC_KEY, JSON.stringify(s));
+  }
+  function skipped() { try { return JSON.parse(localStorage.getItem(SKIP_KEY) || '[]'); } catch (e) { return []; } }
+  function toggleSkip(id) {
+    var a = skipped(), i = a.indexOf(id);
+    if (i >= 0) a.splice(i, 1); else a.push(id);
+    try { localStorage.setItem(SKIP_KEY, JSON.stringify(a)); } catch (e) {}
+    renderRecs();
+    if (window.RecUI) window.RecUI.toast(i >= 0 ? '스킵을 되돌렸습니다' : '스킵했습니다 — 아래 스킵 목록에서 되돌릴 수 있습니다');
+  }
+  var drawer = document.getElementById('detailDrawer');
+  var backdrop = document.getElementById('backdrop');
+
+  function renderRecs() {
+    if (!window.RecUI) return;
+    var R = window.RecUI.data;
+    var skip = skipped();
+    var list = R.recs.filter(function (r) { return skip.indexOf(r.id) < 0; });
+    document.getElementById('recGrid').innerHTML = list.map(function (r) { return window.RecUI.card(r); }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#recGrid .rc-open'), function (b) {
+      b.addEventListener('click', function () { openJobDetail(b.getAttribute('data-rec')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#recGrid .rc-skip'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-skip');
+        var cardEl = b.closest('.rec-card');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (skipped().indexOf(id) < 0 && cardEl && !reduce) {
+          cardEl.classList.add('is-removing');
+          setTimeout(function () { toggleSkip(id); }, 180);
+        } else {
+          toggleSkip(id);
+        }
+      });
+    });
+    // 스킵 목록 — 되돌리기
+    var box = document.getElementById('skipBox');
+    if (box) {
+      box.hidden = skip.length === 0;
+      box.querySelector('#skipCount').textContent = skip.length;
+      box.querySelector('#skipList').innerHTML = skip.map(function (id) {
+        var r = window.RecUI.find(id);
+        return '<li><span>' + window.RecUI.esc(r ? r.co + ' · ' + r.title : id) + '</span>' +
+          '<button type="button" data-unskip="' + window.RecUI.esc(id) + '">되돌리기</button></li>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-unskip]'), function (b) {
+        b.addEventListener('click', function () { toggleSkip(b.getAttribute('data-unskip')); });
+      });
+    }
+    document.getElementById('recExcl').innerHTML = window.RecUI.exclList();
+    var meta = document.getElementById('recMeta');
+    if (meta) meta.textContent = '2026-12-13 확인 · ' + list.length + '건' + (skip.length ? ' · 스킵 ' + skip.length + '건' : '');
+    var sm = document.getElementById('stableMeta');
+    if (sm) sm.textContent = (R.stable || []).length + '건 · 계약직 포함';
+  }
+
+  /* 새 공고 탐색 요청 — 요청 문구를 복사해 준다 */
+  var REFRESH_TEXT = '[공고 새로 찾기] 취업 에이전트 대시보드(job-agent-dashboard) 공고를 오늘 날짜 기준으로 다시 찾아 데이터를 갱신해 줘.\n' +
+    '기준: 성남시 중원구 자택에서 대중교통 편도 90분 이내 · Figma 필수 제외 · 하드코딩 퍼블리셔 제외 · 경력 상한 있는 공고 제외 · 대기업·중견·강소기업은 안정권 섹션으로 분리.\n' +
+    '각 공고에 주요 업무·자격요건·근무조건·기업 규모(인원수 포함)·마감일을 담고, 사람인·잡코리아 원문 링크를 남겨 줘.';
+  var refreshBtn = document.getElementById('btnRefresh');
+  if (refreshBtn) refreshBtn.addEventListener('click', function () {
+    var done = function () { window.RecUI.toast('요청 문구를 복사했습니다. 피클 채팅에 붙여넣으세요.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(REFRESH_TEXT).then(done).catch(function () { window.RecUI.toast('복사하지 못했습니다. 다시 눌러 주세요.'); });
+    else window.RecUI.toast('이 브라우저에서는 자동 복사가 안 됩니다.');
+  });
+
+  window.openJobDetail = function (id) {
+    if (!window.RecUI) return;
+    var r = window.RecUI.find(id); if (!r) return;
+    var st = recState()[id];
+    document.getElementById('drawerBody').innerHTML = window.RecUI.detail(r) +
+      '<div class="rec-actions">' +
+      '<button type="button" data-rec-state="todo" class="' + (st === 'todo' ? 'on' : '') + '">지원 검토</button>' +
+      '<button type="button" data-rec-state="applied" class="' + (st === 'applied' ? 'on' : '') + '">지원함</button>' +
+      '<button type="button" data-skip-in="' + window.RecUI.esc(id) + '">' + (skipped().indexOf(id) >= 0 ? '스킵 취소' : '스킵') + '</button>' +
+      '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('#drawerBody [data-rec-state]'), function (b) {
+      b.addEventListener('click', function () { setRecState(id, b.getAttribute('data-rec-state')); openJobDetail(id); renderRecs(); });
+    });
+    var sb = document.querySelector('#drawerBody [data-skip-in]');
+    if (sb) sb.addEventListener('click', function () { toggleSkip(id); openJobDetail(id); });
+    drawer.style.transform = '';
+    backdrop.classList.add('open');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  };
+
+  function closeAll() {
+    drawer.classList.remove('open');
+    drawer.style.transform = '';
+    drawer.setAttribute('aria-hidden', 'true');
+    backdrop.classList.remove('open');
+  }
+  document.getElementById('btnCloseDrawer').addEventListener('click', closeAll);
+  backdrop.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+
+  (function swipe() {
+    var el = drawer, h = document.getElementById('drawerHandle');
+    var sx = 0, sy = 0, d = false;
+    h.addEventListener('mousedown', function (e) {
+      if (e.target.closest('button')) return;
+      sx = e.clientX; sy = e.clientY; d = true; el.style.transition = 'none';
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!d) return;
+      var dx = Math.max(0, e.clientX - sx), dy = Math.max(0, e.clientY - sy);
+      el.style.transform = dx >= dy ? 'translateX(' + dx + 'px)' : 'translateY(' + dy + 'px)';
+    });
+    window.addEventListener('mouseup', function (e) {
+      if (!d) return; d = false; el.style.transition = '';
+      var dx = Math.max(0, e.clientX - sx), dy = Math.max(0, e.clientY - sy);
+      if (dx > 95 || dy > 95) closeAll(); else el.style.transform = '';
+    });
+    el.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; sx = t.clientX; sy = t.clientY; d = true; el.style.transition = 'none';
+    }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (!d) return;
+      var t = e.touches[0];
+      var dx = Math.max(0, t.clientX - sx), dy = Math.max(0, t.clientY - sy);
+      el.style.transform = window.innerWidth <= 640 ? 'translateY(' + dy + 'px)' : (dx >= dy ? 'translateX(' + dx + 'px)' : 'translateY(' + dy + 'px)');
+    }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (!d) return; d = false; el.style.transition = '';
+      var t = e.changedTouches[0];
+      var dx = Math.max(0, t.clientX - sx), dy = Math.max(0, t.clientY - sy);
+      if (dx > 95 || dy > 95) closeAll(); else el.style.transform = '';
+    });
+  })();
+
+  renderRecs();
+})();
+</script>
 </body>
 </html>
