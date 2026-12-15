@@ -141,7 +141,7 @@
   }
 
   function find(id) {
-    var all = (R.stable || []).concat(R.recs || []).concat(R.instructor || []);
+    var all = (R.stable || []).concat(R.recs || []).concat(R.instructor || []).concat(R.challenge || []);
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     return null;
   }
