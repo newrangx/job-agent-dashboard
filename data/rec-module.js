@@ -146,6 +146,38 @@
     return null;
   }
 
+  /* ---------- 기업 평판 바로가기 ---------- */
+  /* 법인 표기((주)·㈜·주식회사 등)와 괄호 부가설명 ((방산)·(PSI컨설팅)·(AL라이브) 등)을 떼고 순수 회사명으로 검색한다 */
+  function cleanCo(co) {
+    var raw = String(co == null ? '' : co);
+    var s = raw.replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\(재\)|재단법인|사단법인/g, ' ');
+    s = s.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    return s || raw.trim();
+  }
+  /* 검색 URL 패턴 — 2026-12-16 브라우저로 실제 열림 확인:
+     잡플래닛 /search?query= · 블라인드 /kr/search/{검색어} · 사람인 기업정보 /zf_user/search/company?searchword=
+     크레딧잡(kreditjob.com)은 2026-12-16 확인 시 도메인이 주차(parked) 상태로 서비스 종료 → 사람인 기업정보로 대체 */
+  var REP_SITES = [
+    { k: 'jobplanet', t: '잡플래닛', sub: '리뷰·평점', url: function (q) { return 'https://www.jobplanet.co.kr/search?query=' + q; } },
+    { k: 'blind', t: '블라인드', sub: '현직자 글', url: function (q) { return 'https://www.teamblind.com/kr/search/' + q; } },
+    { k: 'saramin', t: '사람인', sub: '연봉·매출', url: function (q) { return 'https://www.saramin.co.kr/zf_user/search/company?searchword=' + q; } }
+  ];
+  function repLinks(r) {
+    /* 데이터에 reviewName이 있으면 그 이름으로 검색한다(법인명과 브랜드명이 다른 학원 등) */
+    var name = (r && r.reviewName) ? String(r.reviewName).trim() : cleanCo(r && r.co);
+    if (!name) return '';
+    var q = encodeURIComponent(name);
+    var btns = REP_SITES.map(function (s) {
+      return '<a class="rep-link rep-' + s.k + '" href="' + esc(s.url(q)) + '" target="_blank" rel="noopener"' +
+        ' aria-label="' + esc(name) + ' ' + esc(s.t) + ' 새 창에서 열기"><b>' + esc(s.t) + '</b><span>' + esc(s.sub) + '</span></a>';
+    }).join('');
+    return '<section class="rec-rep">' +
+      '<h4>기업 평판 바로가기</h4>' +
+      '<div class="rep-links">' + btns + '</div>' +
+      '<p class="rep-note">검색어 ‘' + esc(name) + '’ · 새 창으로 열립니다 · 크레딧잡은 서비스 종료(사람인 기업정보로 대체)</p>' +
+      '</section>';
+  }
+
   /* ---------- 상세 ---------- */
   function detail(r) {
     var extras = (r.extra || []).map(function (e) {
@@ -158,6 +190,7 @@
       badges(r) +
       '<p class="rec-fit rec-fit-top">' + esc(r.fit) + '</p>' +
       '<div class="rec-share-row"><button type="button" class="rec-share" data-share="' + esc(r.id) + '">AI 요청 공유 · 복사</button></div>' +
+      repLinks(r) +
       sec('주요 업무', r.duties) + sec('자격요건', r.req) + sec('우대사항', r.prefer) +
       checks(r) +
       kv([['기업규모', (r.size || '확인 필요') + (r.sizeNote ? ' · ' + r.sizeNote : '')], ['고용형태', r.emp], ['상태', r.status], ['진행', r.stage], ['경력', r.career], ['학력', r.edu], ['급여', r.pay], ['근무시간', r.hours]]) +
@@ -342,6 +375,7 @@
 
   window.RecUI = {
     data: R, esc: esc, detail: detail, card: card, cardActions: cardActions, exclList: exclList, ul: ul, sec: sec, kv: kv,
+    cleanCo: cleanCo, repLinks: repLinks,
     badges: badges, dday: dday, find: find, share: share, shareText: shareText, toast: toast,
     renderStable: renderStable, setHidden: setHidden, visibleStable: visibleStable,
     renderEdu: renderSections, renderSections: renderSections
