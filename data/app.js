@@ -203,7 +203,7 @@
           '<span class="fb-co">' + esc(e.co || e.job_id) + '</span>' +
           '<span class="fb-title">' + esc(e.title || '') + '</span>' +
           '<span class="fb-meta">' + fmtDate(e.created_at) + ' 처리' +
-          (e.note ? ' · ' + esc(e.note) : '') + '</span>' +
+          (e.note ? ' · ' + esc(e.note.replace('이전 스킵', '이전 처리')) : '') + '</span>' +
           '</div><button type="button" class="fb-undo" data-unmark="' + esc(e.job_id) + '">되돌리기</button></li>';
       }).join('');
     }
