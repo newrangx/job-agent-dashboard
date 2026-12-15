@@ -383,7 +383,7 @@
     var closedBtn = (r.status === '접수중' || (act && act.action === 'closed'))
       ? '<button type="button" ' + closedAttr + '>' + closedLabel + '</button>' : '';
     document.getElementById('drawerBody').innerHTML = window.RecUI.detail(r) +
-      '<div class="rec-actions">' +
+      '<div class="rec-actions drawer-actions">' +
       '<button type="button" data-rec-state="todo" class="' + (st === 'todo' ? 'on' : '') + '">지원 검토</button>' +
       '<button type="button" data-rec-state="applied" class="' + (st === 'applied' ? 'on' : '') + '">지원함</button>' +
       '<button type="button" ' + skipAttr + '>' + skipLabel + '</button>' +

@@ -829,9 +829,10 @@
     .fb-grab{display:none}
   }
 
-  /* 상세 드로어 처리 버튼 4개 — 모바일은 2열 */
+  /* 상세 드로어 처리 버튼 4개 — 모바일은 2열, 드로어 아래에 고정 */
   .rec-actions{flex-wrap:wrap}
   .rec-actions button{min-width:0;font-size:15px}
+  .drawer-actions{position:sticky;bottom:0;z-index:2;background:var(--bg-surface);margin:4px 0 0;padding:10px 0 2px;border-top:1px solid var(--border-color)}
   @media (max-width:640px){.rec-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
 
   /* 안정권 카드 처리 버튼 */

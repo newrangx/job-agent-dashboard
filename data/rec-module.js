@@ -184,9 +184,10 @@
       '</div>';
   }
   function card(r) {
+    var dd = dday(r);
     return '<article class="rec-card" data-rec-card="' + esc(r.id) + '">' +
       '<button type="button" class="rc-open" data-rec="' + esc(r.id) + '">' +
-      '<span class="rc-head"><b>' + esc(r.co) + '</b><em class="rc-dday">' + esc(dday(r)) + '</em></span>' +
+      '<span class="rc-head"><b>' + esc(r.co) + '</b>' + (dd ? '<em class="rc-dday">' + esc(dd) + '</em>' : '') + '</span>' +
       '<span class="rc-title">' + esc(r.title) + '</span>' +
       badges(r) +
       '<span class="rc-foot"><span class="rc-min">' + esc(r.min) + '분</span>' +
@@ -234,7 +235,7 @@
         '</div>'
       : '';
     return '<article class="stable-card" data-stable="' + esc(r.id) + '" tabindex="0" role="button" aria-label="' + esc(r.co) + ' 상세">' +
-      '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r)) + '</span></div>' +
+      '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r) || '') + '</span></div>' +
       '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
       '<p class="sc-title">' + esc(r.title) + '</p>' +
       '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(dl(r)) : '') + '</p>' +
