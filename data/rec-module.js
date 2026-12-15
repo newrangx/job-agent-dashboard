@@ -1,6 +1,6 @@
 /* 안정권 기업·추천 공고 렌더링 공용 모듈 — 세 안이 같은 데이터·같은 배지·같은 공유 문구를 쓴다 */
 (function () {
-  var R = window.REC_DATA || { recs: [], stable: [], excluded: [], pipeline: {} };
+  var R = window.REC_DATA || { recs: [], stable: [], excluded: [], instructor: [], instructor_excluded: [], pipeline: {} };
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -46,7 +46,8 @@
   function isContract(t) { return /계약|파견|기간제|위촉/.test(t || ''); }
   function badges(r) {
     var out = [];
-    out.push('<span class="jb jb-size">' + esc(sizeLabel(r)) + '</span>');
+    /* 교육 강사 카드는 분야(cat)를 첫 배지로 쓴다 — 규모보다 강의 분야가 판단 기준이라서 */
+    out.push('<span class="jb jb-size">' + esc(r.cat || sizeLabel(r)) + '</span>');
     if (r.empType) out.push('<span class="jb jb-emp' + (isContract(r.empType) ? ' is-contract' : '') + '">' + esc(r.empType) + '</span>');
     if (r.status) out.push('<span class="jb jb-state ' + statusClass(r.status) + '">' + esc(r.status) + '</span>');
     return '<span class="jbadges">' + out.join('') + '</span>';
@@ -140,7 +141,7 @@
   }
 
   function find(id) {
-    var all = (R.stable || []).concat(R.recs || []);
+    var all = (R.stable || []).concat(R.recs || []).concat(R.instructor || []);
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     return null;
   }
@@ -176,10 +177,10 @@
     var t = String(r.deadline || '');
     return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
   }
-  /* 카드 하단 처리 버튼 — 스킵(사유 선택)·공고 마감 */
+  /* 카드 하단 처리 버튼 — 관심 없음(사유 선택)·공고 마감 */
   function cardActions(r) {
     return '<div class="rc-btns">' +
-      '<button type="button" class="rc-btn" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 스킵 — 사유 선택">스킵</button>' +
+      '<button type="button" class="rc-btn" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">관심 없음</button>' +
       '<button type="button" class="rc-btn" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
       '</div>';
   }
@@ -197,8 +198,8 @@
       '</article>';
   }
 
-  function exclList() {
-    return (R.excluded || []).map(function (e) {
+  function exclList(arr) {
+    return (arr || R.excluded || []).map(function (e) {
       return '<li><b>' + esc(e.co) + '</b> <span class="ex-title">' + esc(e.title) + '</span>' +
         (e.empType ? '<span class="ex-emp' + (isContract(e.empType) ? ' is-contract' : '') + '">' + esc(e.empType) + '</span>' : '') +
         '<span class="ex-meta">' + esc(e.region) + ' · ' + esc(e.deadline) + (e.min ? ' · ' + esc(e.min) + '분' : '') + '</span>' +
@@ -221,16 +222,16 @@
     if (sfilter === '계약직') return isContract(r.empType);
     return r.status === sfilter;
   }
-  /* 마감·스킵 처리된 공고는 목록에서 빼고 아래 처리 목록에서만 보여 준다 */
+  /* 마감·관심 없음 처리된 공고는 목록에서 빼고 아래 처리 목록에서만 보여 준다 */
   var hiddenFn = function () { return false; };
-  function setHidden(fn) { hiddenFn = typeof fn === 'function' ? fn : hiddenFn; renderStable(); }
+  function setHidden(fn) { hiddenFn = typeof fn === 'function' ? fn : hiddenFn; renderStable(); renderSections(); }
   function visibleStable() {
     return (R.stable || []).filter(function (r) { return !hiddenFn(r.id); });
   }
   function stableCard(r) {
     var acts = r.status === '접수중'
       ? '<div class="sc-acts">' +
-        '<button type="button" class="sc-act" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 스킵 — 사유 선택">스킵</button>' +
+        '<button type="button" class="sc-act" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">관심 없음</button>' +
         '<button type="button" class="sc-act" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
         '</div>'
       : '';
@@ -278,6 +279,59 @@
     });
   }
 
+  /* ---------- 교육 강사(A) · 번외 도전(B) 목록 ---------- */
+  var SECTIONS = [
+    {
+      key: 'instructor', grid: 'eduGrid', filters: 'eduFilters', meta: 'eduMeta', excl: 'eduExcl',
+      excludedKey: 'instructor_excluded',
+      metaSuffix: '건 · 사람인·잡코리아 원문 검증 · 편도 90분 이내',
+      empty: '조건에 맞는 교육 강사 공고가 없습니다.',
+      chips: [{ k: 'all', t: '전체' }, { k: '기업·HRD', t: '기업·HRD' }, { k: '학원·직업훈련', t: '학원·직업훈련' }, { k: 'AI·PPT', t: 'AI·PPT' }, { k: 'freelance', t: '프리랜서·위촉' }]
+    },
+    {
+      key: 'challenge', grid: 'chalGrid', filters: 'chalFilters', meta: 'chalMeta', excl: 'chalExcl',
+      excludedKey: 'challenge_excluded',
+      metaSuffix: '건 · 도전 트랙 · 편도 90분 이내',
+      empty: '조건에 맞는 도전 공고가 없습니다.',
+      chips: [{ k: 'all', t: '전체' }, { k: '아트디렉터', t: '아트디렉터' }, { k: '교육·기획', t: '교육·기획' }, { k: 'freelance', t: '프리랜서·위촉' }]
+    }
+  ];
+  var sfilterState = {};
+  function spass(r, f) {
+    if (!f || f === 'all') return true;
+    if (f === 'freelance') return /프리랜서|위촉/.test(r.empType || '');
+    return r.sec === f;
+  }
+  function renderSection(cfg) {
+    var wrap = document.getElementById(cfg.grid);
+    if (!wrap) return;
+    var items = (R[cfg.key] || []).filter(function (r) { return !hiddenFn(r.id); });
+    var cur = sfilterState[cfg.key] || 'all';
+    var fwrap = document.getElementById(cfg.filters);
+    if (fwrap) {
+      fwrap.innerHTML = cfg.chips.map(function (f) {
+        var n = items.filter(function (r) { return spass(r, f.k); }).length;
+        return '<button type="button" class="stable-chip' + (cur === f.k ? ' on' : '') + '" data-sf="' + esc(f.k) + '" data-sec="' + esc(cfg.key) + '">' +
+          esc(f.t) + '<i>' + n + '</i></button>';
+      }).join('');
+      Array.prototype.forEach.call(fwrap.querySelectorAll('[data-sf]'), function (b) {
+        b.addEventListener('click', function () { sfilterState[cfg.key] = b.getAttribute('data-sf'); renderSection(cfg); });
+      });
+    }
+    var shown = items.filter(function (r) { return spass(r, cur); });
+    wrap.innerHTML = shown.length ? shown.map(card).join('') : '<p class="stable-empty">' + esc(cfg.empty) + '</p>';
+    Array.prototype.forEach.call(wrap.querySelectorAll('.rc-open'), function (b) {
+      b.addEventListener('click', function () {
+        if (window.openJobDetail) window.openJobDetail(b.getAttribute('data-rec'));
+      });
+    });
+    var meta = document.getElementById(cfg.meta);
+    if (meta) meta.textContent = items.length + cfg.metaSuffix;
+    var ex = document.getElementById(cfg.excl);
+    if (ex) ex.innerHTML = exclList(R[cfg.excludedKey] || []);
+  }
+  function renderSections() { SECTIONS.forEach(renderSection); }
+
   /* 공유 클릭은 문서 단위로 한 번만 처리 */
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-share]') : null;
@@ -289,9 +343,15 @@
   window.RecUI = {
     data: R, esc: esc, detail: detail, card: card, cardActions: cardActions, exclList: exclList, ul: ul, sec: sec, kv: kv,
     badges: badges, dday: dday, find: find, share: share, shareText: shareText, toast: toast,
-    renderStable: renderStable, setHidden: setHidden, visibleStable: visibleStable
+    renderStable: renderStable, setHidden: setHidden, visibleStable: visibleStable,
+    renderEdu: renderSections, renderSections: renderSections
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderStable);
-  else renderStable();
+  function boot() {
+    renderStable(); renderSections();
+    var rx = document.getElementById('recExcl');
+    if (rx) rx.innerHTML = exclList(R.excluded || []);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

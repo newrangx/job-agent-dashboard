@@ -1,4 +1,4 @@
-/* 취업 대시보드 페이지 로직 — 테마 · 마감/스킵 피드백(사유 선택) · 상세 드로어
+/* 취업 대시보드 페이지 로직 — 테마 · 마감/관심 없음 피드백(사유 선택) · 상세 드로어
    index.html과 gemini.html이 이 파일 하나를 함께 쓴다. 데이터 렌더링은 data/rec-module.js. */
 (function () {
   'use strict';
@@ -34,9 +34,9 @@
     try { localStorage.setItem(REC_KEY, JSON.stringify(s)); } catch (e) {}
   }
 
-  /* ================= 마감·스킵 피드백 저장소 ================= */
+  /* ================= 마감·관심 없음 피드백 저장소 ================= */
   var FB_KEY = 'job_agent_feedback_v1';       // 이 기기 저장(localStorage)
-  var OLD_SKIP_KEY = 'job_agent_skipped_v1';  // 예전 스킵 목록(문자열 배열) — 1회 이관
+  var OLD_SKIP_KEY = 'job_agent_skipped_v1';  // 예전 처리 목록(문자열 배열) — 1회 이관
   var SB_URL = 'https://ecwrolumnuajrkqmzeds.supabase.co';
   var SB_KEY = 'sb_publishable_GWhczqZ14Jir3UytthydNg_9BBUNhCD';
   var SB_TABLE = 'job_feedback';
@@ -59,7 +59,7 @@
           var r = window.RecUI ? window.RecUI.find(id) : null;
           arr.push({
             job_id: id, co: r ? r.co : '', title: r ? r.title : '', action: 'skip',
-            reason: '기타', note: '이전 스킵 — 사유 미기록', created_at: new Date().toISOString()
+            reason: '기타', note: '이전 처리 — 사유 미기록', created_at: new Date().toISOString()
           });
         }
       });
@@ -160,6 +160,7 @@
   function renderAll() {
     renderRecs();
     if (window.RecUI) window.RecUI.renderStable();
+    if (window.RecUI && window.RecUI.renderEdu) window.RecUI.renderEdu();
     renderFb();
   }
 
@@ -174,7 +175,7 @@
     });
     var meta = document.getElementById('recMeta');
     if (meta) {
-      meta.textContent = '2026-12-13 확인 · ' + list.length + '건' + (fb.length ? ' · 마감·스킵 ' + fb.length + '건' : '');
+      meta.textContent = '2026-12-13 확인 · ' + list.length + '건' + (fb.length ? ' · 마감·관심 없음 ' + fb.length + '건' : '');
     }
     var sm = document.getElementById('stableMeta');
     if (sm) sm.textContent = window.RecUI.visibleStable().length + '건 · 계약직 포함';
@@ -197,7 +198,7 @@
       list.innerHTML = fb.map(function (e) {
         var badge = e.action === 'closed'
           ? '<span class="fb-badge is-closed">공고 마감</span>'
-          : '<span class="fb-badge is-skip">스킵: ' + esc(e.reason || '사유 미기록') + '</span>';
+          : '<span class="fb-badge is-skip">관심 없음: ' + esc(e.reason || '사유 미기록') + '</span>';
         return '<li><div class="fb-item">' + badge +
           '<span class="fb-co">' + esc(e.co || e.job_id) + '</span>' +
           '<span class="fb-title">' + esc(e.title || '') + '</span>' +
@@ -291,7 +292,7 @@
       animateOut(el, function () {
         fbUpsert(entry);
         if (currentDetailId === id) openJobDetail(id);
-        toast('스킵했습니다 — 사유: ' + sheetReason + ' · 아래 처리 목록에서 되돌릴 수 있습니다');
+        toast('관심 없음으로 처리했습니다 — 사유: ' + sheetReason + ' · 아래 처리 목록에서 되돌릴 수 있습니다');
       });
     }, 180);
   }
@@ -376,7 +377,7 @@
     currentDetailId = id;
     var st = recState()[id];
     var act = fbGet(id);
-    var skipLabel = act && act.action === 'skip' ? '스킵 취소' : '스킵';
+    var skipLabel = act && act.action === 'skip' ? '관심 없음 취소' : '관심 없음';
     var skipAttr = act && act.action === 'skip' ? 'data-unmark="' + esc(id) + '"' : 'data-skip="' + esc(id) + '"';
     var closedLabel = act && act.action === 'closed' ? '마감 취소' : '공고 마감';
     var closedAttr = act && act.action === 'closed' ? 'data-unmark="' + esc(id) + '"' : 'data-closed="' + esc(id) + '"';
@@ -461,7 +462,7 @@
   /* ================= 새 공고 요청 문구 복사 ================= */
   var REFRESH_TEXT = '[공고 새로 찾기] 취업 에이전트 대시보드(job-agent-dashboard) 공고를 오늘 날짜 기준으로 다시 찾아 데이터를 갱신해 줘.\n' +
     '기준: 성남시 중원구 자택에서 대중교통 편도 90분 이내 · Figma 필수 제외 · 하드코딩 퍼블리셔 제외 · 경력 상한 있는 공고 제외 · 대기업·중견·강소기업은 안정권 섹션으로 분리.\n' +
-    '이미 마감·스킵 처리한 공고는 Supabase job_feedback 테이블 기준으로 빼고, 반복되는 스킵 사유는 제외 기준에 반영해 줘.\n' +
+    '이미 마감·관심 없음 처리한 공고는 Supabase job_feedback 테이블 기준으로 빼고, 반복되는 관심 없음 사유는 제외 기준에 반영해 줘.\n' +
     '각 공고에 주요 업무·자격요건·근무조건·기업 규모(인원수 포함)·마감일을 담고, 사람인·잡코리아 원문 링크를 남겨 줘.';
   var refreshBtn = document.getElementById('btnRefresh');
   if (refreshBtn) refreshBtn.addEventListener('click', function () {
