@@ -2,11 +2,9 @@
 
 2026-12-13 기준 구직 현황을 담은 HTML 대시보드 3안(Gemini · Muse · Pickle) 비교 배포. 메인은 안정권 기업(대기업·중견·강소·법무법인)과 일반 추천 공고를 보여 주고, 진행상황은 별도 페이지로 분리했다.
 
-- `index.html` — 3안 비교 인덱스 (메인. 카드에서 공고 마감·스킵 사유 선택)
+- `index.html` — 메인 대시보드 (카드·드로어에서 공고 마감·스킵 사유 선택)
 - `status.html` — 지원 진행상황(파이프라인·D-day·할 일), `?v=gemini|muse|pickle`
-- `gemini.html` — Gemini가 제안한 구조·스타일 그대로 구현 (index와 같은 기능·같은 스크립트)
-- `muse.html` — Muse가 제안한 구조·스타일 그대로 구현
-- `pickle.html` — Pickle 독자 설계(판정·실행 중심)
+- `gemini.html` — Gemini가 제안한 구조·스타일 그대로 구현 (index와 같은 기능·같은 스크립트. muse·pickle 안은 12-13 Gemini 안 확정 때 폴더에서 제거됨)
 - `data/` — 공고 데이터(`recs.json`)와 공용 스크립트
   - `data/rec-module.js` — 카드·상세·배지·안정권 목록 렌더링
   - `data/app.js` — 테마, 마감·스킵 피드백 저장/동기화, 사유 선택 시트, 드로어
