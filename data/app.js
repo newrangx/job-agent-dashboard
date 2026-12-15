@@ -382,14 +382,17 @@
     var closedAttr = act && act.action === 'closed' ? 'data-unmark="' + esc(id) + '"' : 'data-closed="' + esc(id) + '"';
     var closedBtn = (r.status === '접수중' || (act && act.action === 'closed'))
       ? '<button type="button" ' + closedAttr + '>' + closedLabel + '</button>' : '';
-    document.getElementById('drawerBody').innerHTML = window.RecUI.detail(r) +
-      '<div class="rec-actions drawer-actions">' +
-      '<button type="button" data-rec-state="todo" class="' + (st === 'todo' ? 'on' : '') + '">지원 검토</button>' +
-      '<button type="button" data-rec-state="applied" class="' + (st === 'applied' ? 'on' : '') + '">지원함</button>' +
-      '<button type="button" ' + skipAttr + '>' + skipLabel + '</button>' +
-      closedBtn +
-      '</div>';
-    Array.prototype.forEach.call(document.querySelectorAll('#drawerBody [data-rec-state]'), function (b) {
+    document.getElementById('drawerBody').innerHTML = window.RecUI.detail(r);
+    var foot = document.getElementById('drawerFoot');
+    if (foot) {
+      foot.innerHTML = '<div class="rec-actions">' +
+        '<button type="button" data-rec-state="todo" class="' + (st === 'todo' ? 'on' : '') + '">지원 검토</button>' +
+        '<button type="button" data-rec-state="applied" class="' + (st === 'applied' ? 'on' : '') + '">지원함</button>' +
+        '<button type="button" ' + skipAttr + '>' + skipLabel + '</button>' +
+        closedBtn +
+        '</div>';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#drawerFoot [data-rec-state]'), function (b) {
       b.addEventListener('click', function () {
         setRecState(id, b.getAttribute('data-rec-state'));
         openJobDetail(id); renderRecs();
