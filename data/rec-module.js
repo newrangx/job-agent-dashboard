@@ -46,10 +46,23 @@
   function isContract(t) { return /계약|파견|기간제|위촉/.test(t || ''); }
   function badges(r) {
     var out = [];
-    if (r.size) out.push('<span class="jb jb-size">' + esc(r.size) + '</span>');
+    out.push('<span class="jb jb-size">' + esc(sizeLabel(r)) + '</span>');
     if (r.empType) out.push('<span class="jb jb-emp' + (isContract(r.empType) ? ' is-contract' : '') + '">' + esc(r.empType) + '</span>');
     if (r.status) out.push('<span class="jb jb-state ' + statusClass(r.status) + '">' + esc(r.status) + '</span>');
     return '<span class="jbadges">' + out.join('') + '</span>';
+  }
+
+  /* 기업 규모 옆에 인원수를 붙인다. 데이터에 없으면 '인원 확인 필요'. */
+  function people(r) {
+    var src = (r.sizeNote || '') + ' ' + (r.extra || []).map(function (e) { return e.v; }).join(' ');
+    if (/50명\s*이하/.test(src)) return '50명 이하';
+    var m = src.match(/(\d[\d,]*)\s*명/);
+    return m ? m[1] + '명' : '';
+  }
+  function sizeLabel(r) {
+    if (!r.size) return '규모 확인 필요';
+    var p = people(r);
+    return r.size + ' · ' + (p || '인원 확인 필요');
   }
 
   /* ---------- D-day ---------- */
@@ -142,16 +155,16 @@
       '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
       '<p class="rec-co">' + esc(r.co) + '</p>' +
       badges(r) +
+      '<p class="rec-fit rec-fit-top">' + esc(r.fit) + '</p>' +
       '<div class="rec-share-row"><button type="button" class="rec-share" data-share="' + esc(r.id) + '">AI 요청 공유 · 복사</button></div>' +
-      move(r) +
-      kv([['기업규모', r.size ? r.size + (r.sizeNote ? ' · ' + r.sizeNote : '') : ''], ['고용형태', r.emp], ['상태', r.status], ['진행', r.stage], ['경력', r.career], ['학력', r.edu], ['급여', r.pay], ['근무시간', r.hours]]) +
-      checks(r) +
-      '<p class="rec-fit">' + esc(r.fit) + '</p>' +
       sec('주요 업무', r.duties) + sec('자격요건', r.req) + sec('우대사항', r.prefer) +
-      sec('복리후생·근무환경', r.welfare) + sec('접수방법·제출서류', r.submit) + sec('전형절차', r.process) +
+      checks(r) +
+      kv([['기업규모', (r.size || '확인 필요') + (r.sizeNote ? ' · ' + r.sizeNote : '')], ['고용형태', r.emp], ['상태', r.status], ['진행', r.stage], ['경력', r.career], ['학력', r.edu], ['급여', r.pay], ['근무시간', r.hours]]) +
       (r.notes && r.notes.length ? '<section class="rec-sec rec-notes"><h4>지원 전 확인</h4>' + ul(r.notes) + '</section>' : '') +
+      sec('복리후생·근무환경', r.welfare) + sec('접수방법·제출서류', r.submit) + sec('전형절차', r.process) +
       (extras ? '<dl class="rec-kv rec-extra">' + extras + '</dl>' : '') +
       (r.url ? '<a class="rec-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">원문 공고 열기 →</a>' : '<p class="rec-nolink">원문 링크 없음 — 지원 사이트(한화인 등)에서 확인</p>') +
+      '<h4 class="rec-sec rec-sec-title">이동 경로</h4>' + move(r) +
       '</div>';
   }
 
@@ -163,15 +176,24 @@
     var t = String(r.deadline || '');
     return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
   }
+  /* 카드 하단 처리 버튼 — 스킵(사유 선택)·공고 마감 */
+  function cardActions(r) {
+    return '<div class="rc-btns">' +
+      '<button type="button" class="rc-btn" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 스킵 — 사유 선택">스킵</button>' +
+      '<button type="button" class="rc-btn" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
+      '</div>';
+  }
   function card(r) {
-    return '<button type="button" class="rec-card" data-rec="' + esc(r.id) + '">' +
+    return '<article class="rec-card" data-rec-card="' + esc(r.id) + '">' +
+      '<button type="button" class="rc-open" data-rec="' + esc(r.id) + '">' +
       '<span class="rc-head"><b>' + esc(r.co) + '</b><em class="rc-dday">' + esc(dday(r)) + '</em></span>' +
       '<span class="rc-title">' + esc(r.title) + '</span>' +
       badges(r) +
       '<span class="rc-foot"><span class="rc-min">' + esc(r.min) + '분</span>' +
-      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + '</span>' +
-      '<span class="rc-share" data-share="' + esc(r.id) + '" role="button" tabindex="0">AI 공유</span></span>' +
-      '</button>';
+      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + '</span></span>' +
+      '</button>' +
+      cardActions(r) +
+      '</article>';
   }
 
   function exclList() {
@@ -198,7 +220,19 @@
     if (sfilter === '계약직') return isContract(r.empType);
     return r.status === sfilter;
   }
+  /* 마감·스킵 처리된 공고는 목록에서 빼고 아래 처리 목록에서만 보여 준다 */
+  var hiddenFn = function () { return false; };
+  function setHidden(fn) { hiddenFn = typeof fn === 'function' ? fn : hiddenFn; renderStable(); }
+  function visibleStable() {
+    return (R.stable || []).filter(function (r) { return !hiddenFn(r.id); });
+  }
   function stableCard(r) {
+    var acts = r.status === '접수중'
+      ? '<div class="sc-acts">' +
+        '<button type="button" class="sc-act" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 스킵 — 사유 선택">스킵</button>' +
+        '<button type="button" class="sc-act" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
+        '</div>'
+      : '';
     return '<article class="stable-card" data-stable="' + esc(r.id) + '" tabindex="0" role="button" aria-label="' + esc(r.co) + ' 상세">' +
       '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r)) + '</span></div>' +
       '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
@@ -206,13 +240,14 @@
       '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(dl(r)) : '') + '</p>' +
       '<div class="sc-foot"><span class="sc-stage">' + esc(r.stage || (r.emp || '')) + '</span>' +
       '<button type="button" class="sc-share" data-share="' + esc(r.id) + '">AI 요청</button></div>' +
+      acts +
       '</article>';
   }
   function renderStable() {
     var wrap = document.getElementById('stableList');
     var fwrap = document.getElementById('stableFilters');
     if (!wrap || !fwrap) return;
-    var items = R.stable || [];
+    var items = visibleStable();
     fwrap.innerHTML = SFILTERS.map(function (f) {
       var n = f.k === 'all' ? items.length : items.filter(function (r) {
         return f.k === '계약직' ? isContract(r.empType) : r.status === f.k;
@@ -235,7 +270,10 @@
     Array.prototype.forEach.call(wrap.querySelectorAll('[data-stable]'), function (el) {
       function open() { if (window.openJobDetail) window.openJobDetail(el.getAttribute('data-stable')); }
       el.addEventListener('click', open);
-      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      el.addEventListener('keydown', function (e) {
+        if (e.target !== el) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
     });
   }
 
@@ -248,9 +286,9 @@
   }, true);
 
   window.RecUI = {
-    data: R, esc: esc, detail: detail, card: card, exclList: exclList, ul: ul, sec: sec, kv: kv,
+    data: R, esc: esc, detail: detail, card: card, cardActions: cardActions, exclList: exclList, ul: ul, sec: sec, kv: kv,
     badges: badges, dday: dday, find: find, share: share, shareText: shareText, toast: toast,
-    renderStable: renderStable
+    renderStable: renderStable, setHidden: setHidden, visibleStable: visibleStable
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderStable);
