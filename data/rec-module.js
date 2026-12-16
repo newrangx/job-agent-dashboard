@@ -25,7 +25,7 @@
     if (r.km) meta += ' · ' + esc(r.km) + 'km';
     if (r.dep && r.arr) meta += ' · ' + esc(r.dep) + ' 출발 → ' + esc(r.arr) + ' 도착';
     return '<section class="rec-move">' +
-      '<div class="move-top"><span class="move-min">' + (r.min === 0 ? '재택' : esc(r.min) + '<i>분</i>')</span>' +
+      '<div class="move-top"><span class="move-min">' + (r.min === 0 ? '재택' : esc(r.min) + '<i>분</i>') + '</span>' +
       '<span class="move-meta">' + meta + '<br>대중교통 실측, 2026-12-13·12-16 07~08시 출발 기준</span></div>' +
       '<ol class="move-legs">' + legs + '</ol>' +
       '<p class="move-addr">' + esc(r.addr) + '<br><span>' + esc(r.access) + '</span></p>' +
