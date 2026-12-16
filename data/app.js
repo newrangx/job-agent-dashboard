@@ -175,7 +175,9 @@
     });
     var meta = document.getElementById('recMeta');
     if (meta) {
-      meta.textContent = '2026-12-13 확인 · ' + list.length + '건' + (fb.length ? ' · 마감·관심 없음 ' + fb.length + '건' : '');
+      meta.textContent = (R.as_of ? R.as_of + ' 기준 · ' : '') + list.length + '건' + (fb.length ? ' · 마감·관심 없음 ' + fb.length + '건' : '');
+      var total = list.length + (R.stable || []).length + (R.instructor || []).length + (R.challenge || []).length;
+      document.title = '취업 에이전트 | 공고 ' + total + '건 · ' + (R.as_of || '');
     }
     var sm = document.getElementById('stableMeta');
     if (sm) sm.textContent = window.RecUI.visibleStable().length + '건 · 계약직 포함';
