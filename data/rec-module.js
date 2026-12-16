@@ -25,11 +25,11 @@
     if (r.km) meta += ' · ' + esc(r.km) + 'km';
     if (r.dep && r.arr) meta += ' · ' + esc(r.dep) + ' 출발 → ' + esc(r.arr) + ' 도착';
     return '<section class="rec-move">' +
-      '<div class="move-top"><span class="move-min">' + esc(r.min) + '<i>분</i></span>' +
-      '<span class="move-meta">' + meta + '<br>대중교통, 2026-12-13 기준 추정</span></div>' +
+      '<div class="move-top"><span class="move-min">' + (r.min === 0 ? '재택' : esc(r.min) + '<i>분</i>')</span>' +
+      '<span class="move-meta">' + meta + '<br>대중교통 실측, 2026-12-13·12-16 07~08시 출발 기준</span></div>' +
       '<ol class="move-legs">' + legs + '</ol>' +
       '<p class="move-addr">' + esc(r.addr) + '<br><span>' + esc(r.access) + '</span></p>' +
-      '<p class="move-note">90분 기준 대비 ' + (90 - r.min) + '분 여유</p>' +
+      '<p class="move-note">' + (r.min === 0 ? '출근 없음 — 90분 기준 적용 대상 아님' : '90분 기준 대비 ' + (90 - r.min) + '분 여유') + '</p>' +
       '</section>';
   }
   function checks(r) {
@@ -92,7 +92,8 @@
     L.push('· 고용형태: ' + (r.emp || r.empType || '확인 필요'));
     L.push('· 상태: ' + (r.status || '접수중') + (r.deadline ? ' · ' + r.deadline + ' 마감' : ''));
     if (r.stage) L.push('· 진행: ' + r.stage);
-    if (r.min) L.push('· 이동: 집(성남 중원구)에서 대중교통 편도 ' + r.min + '분' + (r.access ? ' · ' + r.access : ''));
+    if (r.min === 0) L.push('· 이동: 재택(출근 없음)' + (r.access ? ' · ' + r.access : ''));
+    else if (r.min) L.push('· 이동: 집(성남 중원구)에서 대중교통 편도 ' + r.min + '분' + (r.access ? ' · ' + r.access : ''));
     if (r.url) L.push('· 원문: ' + r.url);
     if (r.duties && r.duties.length) L.push('· 담당업무: ' + joinList(r.duties, 5));
     if (r.req && r.req.length) L.push('· 자격요건: ' + joinList(r.req, 5));
@@ -224,7 +225,7 @@
       '<span class="rc-head"><b>' + esc(r.co) + '</b>' + (dd ? '<em class="rc-dday">' + esc(dd) + '</em>' : '') + '</span>' +
       '<span class="rc-title">' + esc(r.title) + '</span>' +
       badges(r) +
-      '<span class="rc-foot"><span class="rc-min">' + esc(r.min) + '분</span>' +
+      '<span class="rc-foot"><span class="rc-min">' + (r.min === 0 ? '재택' : esc(r.min) + '분') + '</span>' +
       '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + '</span></span>' +
       '</button>' +
       cardActions(r) +
