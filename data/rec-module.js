@@ -325,7 +325,7 @@
     {
       key: 'challenge', grid: 'chalGrid', filters: 'chalFilters', meta: 'chalMeta', excl: 'chalExcl',
       excludedKey: 'challenge_excluded',
-      metaSuffix: '건 · 도전 트랙 · 편도 90분 이내',
+      metaSuffix: '건 · 도전 트랙 · 편도 90분 이내 (재택 병행 예외 포함)',
       empty: '조건에 맞는 도전 공고가 없습니다.',
       chips: [{ k: 'all', t: '전체' }, { k: '아트디렉터', t: '아트디렉터' }, { k: '교육·기획', t: '교육·기획' }, { k: 'freelance', t: '프리랜서·위촉' }]
     }
