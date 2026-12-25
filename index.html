@@ -908,6 +908,14 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
+  /* 2026-12-25 섹션 박스 간 세로 간격 통일 — 단일 공통 규칙(app-shell flex gap). 개별 margin 제거 */
+  :root { --section-gap: 24px; }
+  .app-shell { display: flex; flex-direction: column; gap: var(--section-gap); }
+  .app-shell > .top-bar,
+  .app-shell > .panel,
+  .app-shell > .rec-excl-standalone,
+  .app-shell > .fb-box { margin-top: 0; margin-bottom: 0; }
+  @media (max-width:1024px) { :root { --section-gap: 16px; } }
 </style>
 </head>
 <body>
