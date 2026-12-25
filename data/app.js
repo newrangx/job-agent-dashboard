@@ -179,6 +179,14 @@
       var total = list.length + (R.stable || []).length + (R.instructor || []).length + (R.challenge || []).length;
       document.title = '취업 에이전트 | 공고 ' + total + '건 · ' + (R.as_of || '');
     }
+    /* 상단 고정 문구 — 데이터의 기준일·건수로 매번 채운다(오래된 날짜가 남지 않게) */
+    var hm = document.getElementById('headMeta');
+    if (hm) {
+      var dm = String(R.as_of || '').match(/\d{4}-\d{2}-\d{2}/);
+      var visStable = (R.stable || []).filter(function (x) { return !fbHas(x.id); }).length;
+      hm.textContent = (dm ? '기준일 ' + dm[0] + ' · ' : '') + '안정권 ' + visStable + ' · 추천 ' + list.length +
+        ' · 교육 강사 ' + (R.instructor || []).length + ' · 번외·도전 ' + (R.challenge || []).length;
+    }
     var sm = document.getElementById('stableMeta');
     if (sm) sm.textContent = window.RecUI.visibleStable().length + '건 · 계약직 포함';
   }
@@ -189,12 +197,31 @@
     return (d.getMonth() + 1) + '-' + ('0' + d.getDate()).slice(-2);
   }
 
+  var fbOpen = false;   // 처리 목록은 기본 접힘 — 펼치기를 눌렀을 때만 펼친다
+
+  function setFbOpen(open) {
+    fbOpen = !!open;
+    var list = document.getElementById('fbList');
+    var tg = document.getElementById('fbToggle');
+    var hint = document.getElementById('fbToggleHint');
+    if (list) list.hidden = !fbOpen;
+    if (tg) tg.setAttribute('aria-expanded', fbOpen ? 'true' : 'false');
+    if (hint) hint.textContent = fbOpen ? '접기 ▴' : '펼치기 ▾';
+  }
+
   function renderFb() {
     var box = document.getElementById('fbBox');
     if (!box) return;
     box.hidden = fb.length === 0;
+    if (!fb.length) fbOpen = false;
     var c = box.querySelector('#fbCount');
     if (c) c.textContent = fb.length;
+    var bd = box.querySelector('#fbBreakdown');
+    if (bd) {
+      var nClosed = 0, nSkip = 0;
+      fb.forEach(function (e) { if (e.action === 'closed') nClosed++; else nSkip++; });
+      bd.textContent = '공고 마감 ' + nClosed + ' · 관심 없음 ' + nSkip;
+    }
     var list = box.querySelector('#fbList');
     if (list) {
       list.innerHTML = fb.map(function (e) {
@@ -209,8 +236,12 @@
           '</div><button type="button" class="fb-undo" data-unmark="' + esc(e.job_id) + '">되돌리기</button></li>';
       }).join('');
     }
+    setFbOpen(fbOpen && fb.length > 0);
     setSync(fbSync);
   }
+
+  var fbToggleBtn = document.getElementById('fbToggle');
+  if (fbToggleBtn) fbToggleBtn.addEventListener('click', function () { setFbOpen(!fbOpen); });
 
   /* ================= 처리 동작 ================= */
   function animateOut(el, cb) {
@@ -234,6 +265,18 @@
       fbUpsert(entry);
       if (currentDetailId === id) openJobDetail(id);
       toast('공고 마감으로 옮겼습니다 — 아래 처리 목록에서 되돌릴 수 있습니다');
+    });
+  }
+  /* 원클릭 관심 없음 — 사유를 고르지 않아도 바로 처리한다 */
+  function markSkipped(id) {
+    var r = window.RecUI.find(id);
+    if (!r) return;
+    var entry = { job_id: id, co: r.co, title: r.title, action: 'skip', reason: '', note: '', created_at: new Date().toISOString() };
+    var el = cardEl(id);
+    animateOut(el, function () {
+      fbUpsert(entry);
+      if (currentDetailId === id) openJobDetail(id);
+      toast('관심 없음으로 처리했습니다 — 아래 처리 목록에서 되돌릴 수 있습니다');
     });
   }
   function undo(id) {
@@ -274,19 +317,20 @@
     if (wrap) wrap.hidden = true;
     var note = document.getElementById('fbNoteInput');
     if (note) note.value = '';
-    setSaveEnabled(false);
+    setSaveEnabled(true);   // 사유를 고르지 않아도 바로 처리할 수 있다(사유는 선택)
     showSheet(true);
     var first = opts ? opts.querySelector('.fb-opt') : null;
     if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 140);
   }
   function saveSheet() {
-    if (!sheetId || !sheetReason) return;
+    if (!sheetId) return;
     var r = window.RecUI.find(sheetId);
     var noteEl = document.getElementById('fbNoteInput');
-    var note = sheetReason === '기타' && noteEl ? noteEl.value.trim() : '';
+    var reason = sheetReason || '';
+    var note = reason === '기타' && noteEl ? noteEl.value.trim() : '';
     var entry = {
       job_id: sheetId, co: r ? r.co : '', title: r ? r.title : '', action: 'skip',
-      reason: sheetReason, note: note, created_at: new Date().toISOString()
+      reason: reason, note: note, created_at: new Date().toISOString()
     };
     var id = sheetId, el = cardEl(id);
     showSheet(false);
@@ -294,7 +338,8 @@
       animateOut(el, function () {
         fbUpsert(entry);
         if (currentDetailId === id) openJobDetail(id);
-        toast('관심 없음으로 처리했습니다 — 사유: ' + sheetReason + ' · 아래 처리 목록에서 되돌릴 수 있습니다');
+        toast(reason ? ('관심 없음으로 처리했습니다 — 사유: ' + reason + ' · 아래 처리 목록에서 되돌릴 수 있습니다')
+          : '관심 없음으로 처리했습니다 — 아래 처리 목록에서 되돌릴 수 있습니다');
       });
     }, 180);
   }
@@ -313,16 +358,12 @@
     var wrap = document.getElementById('fbNoteWrap');
     if (wrap) wrap.hidden = sheetReason !== '기타';
     var note = document.getElementById('fbNoteInput');
-    if (sheetReason === '기타') {
-      setSaveEnabled(!!(note && note.value.trim()));
-      if (note) setTimeout(function () { try { note.focus(); } catch (e) {} }, 60);
-    } else {
-      setSaveEnabled(true);
-    }
+    if (sheetReason === '기타' && note) setTimeout(function () { try { note.focus(); } catch (e) {} }, 60);
+    setSaveEnabled(true);   // '기타'도 입력 없이 처리 가능 — 사유 입력은 선택
   });
   var noteInput = document.getElementById('fbNoteInput');
   if (noteInput) noteInput.addEventListener('input', function () {
-    setSaveEnabled(sheetReason === '기타' ? !!noteInput.value.trim() : !!sheetReason);
+    setSaveEnabled(true);
   });
   var saveBtn = document.getElementById('fbSheetSave');
   if (saveBtn) saveBtn.addEventListener('click', saveSheet);
@@ -359,6 +400,8 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    var sn = t.closest('[data-skip-now]');
+    if (sn) { e.preventDefault(); e.stopPropagation(); markSkipped(sn.getAttribute('data-skip-now')); return; }
     var s = t.closest('[data-skip]');
     if (s) { e.preventDefault(); e.stopPropagation(); openReasonSheet(s.getAttribute('data-skip')); return; }
     var c = t.closest('[data-closed]');
@@ -379,12 +422,15 @@
     currentDetailId = id;
     var st = recState()[id];
     var act = fbGet(id);
-    var skipLabel = act && act.action === 'skip' ? '관심 없음 취소' : '관심 없음';
-    var skipAttr = act && act.action === 'skip' ? 'data-unmark="' + esc(id) + '"' : 'data-skip="' + esc(id) + '"';
-    var closedLabel = act && act.action === 'closed' ? '마감 취소' : '공고 마감';
-    var closedAttr = act && act.action === 'closed' ? 'data-unmark="' + esc(id) + '"' : 'data-closed="' + esc(id) + '"';
-    var closedBtn = (r.status === '접수중' || (act && act.action === 'closed'))
+    var isSkipped = act && act.action === 'skip';
+    var isClosedAct = act && act.action === 'closed';
+    var skipLabel = isSkipped ? '관심 없음 취소' : '관심 없음';
+    var skipAttr = isSkipped ? 'data-unmark="' + esc(id) + '"' : 'data-skip-now="' + esc(id) + '"';
+    var closedLabel = isClosedAct ? '마감 취소' : '공고 마감';
+    var closedAttr = isClosedAct ? 'data-unmark="' + esc(id) + '"' : 'data-closed="' + esc(id) + '"';
+    var closedBtn = (r.status === '접수중' || isClosedAct)
       ? '<button type="button" ' + closedAttr + '>' + closedLabel + '</button>' : '';
+    var reasonBtn = (!act) ? '<button type="button" data-skip="' + esc(id) + '">사유 남기기</button>' : '';
     document.getElementById('drawerBody').innerHTML = window.RecUI.detail(r);
     var foot = document.getElementById('drawerFoot');
     if (foot) {
@@ -392,6 +438,7 @@
         '<button type="button" data-rec-state="todo" class="' + (st === 'todo' ? 'on' : '') + '">지원 검토</button>' +
         '<button type="button" data-rec-state="applied" class="' + (st === 'applied' ? 'on' : '') + '">지원함</button>' +
         '<button type="button" ' + skipAttr + '>' + skipLabel + '</button>' +
+        reasonBtn +
         closedBtn +
         '</div>';
     }

@@ -211,10 +211,11 @@
     var t = String(r.deadline || '');
     return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
   }
-  /* 카드 하단 처리 버튼 — 관심 없음(사유 선택)·공고 마감 */
+  /* 카드 하단 처리 버튼 — 관심 없음(원클릭 즉시 처리) · 사유 선택(시트) · 공고 마감 */
   function cardActions(r) {
     return '<div class="rc-btns">' +
-      '<button type="button" class="rc-btn" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">관심 없음</button>' +
+      '<button type="button" class="rc-btn rc-btn-now" data-skip-now="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 바로 관심 없음 처리 (사유 없이)">관심 없음</button>' +
+      '<button type="button" class="rc-btn rc-btn-reason" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">사유 선택</button>' +
       '<button type="button" class="rc-btn" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
       '</div>';
   }
@@ -265,7 +266,8 @@
   function stableCard(r) {
     var acts = r.status === '접수중'
       ? '<div class="sc-acts">' +
-        '<button type="button" class="sc-act" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">관심 없음</button>' +
+        '<button type="button" class="sc-act" data-skip-now="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 바로 관심 없음 처리 (사유 없이)">관심 없음</button>' +
+        '<button type="button" class="sc-act" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">사유 선택</button>' +
         '<button type="button" class="sc-act" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
         '</div>'
       : '';
