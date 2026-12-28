@@ -167,28 +167,23 @@
   function renderRecs() {
     if (!window.RecUI) return;
     var R = window.RecUI.data;
+    if (window.RecUI.renderRecs) window.RecUI.renderRecs();
     var list = (R.recs || []).filter(function (r) { return !fbHas(r.id); });
-    var grid = document.getElementById('recGrid');
-    if (grid) grid.innerHTML = list.map(function (r) { return window.RecUI.card(r); }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#recGrid .rc-open'), function (b) {
-      b.addEventListener('click', function () { openJobDetail(b.getAttribute('data-rec')); });
-    });
     var meta = document.getElementById('recMeta');
-    if (meta) {
-      meta.textContent = (R.as_of ? R.as_of + ' 기준 · ' : '') + list.length + '건' + (fb.length ? ' · 마감·관심 없음 ' + fb.length + '건' : '');
-      var total = list.length + (R.stable || []).length + (R.instructor || []).length + (R.challenge || []).length;
-      document.title = '취업 에이전트 | 공고 ' + total + '건 · ' + (R.as_of || '');
-    }
+    if (meta) meta.textContent = (R.as_of ? R.as_of + ' 기준 · ' : '') + list.length + '건' + (fb.length ? ' · 마감·관심 없음 ' + fb.length + '건' : '');
+    /* 번외·도전 섹션은 2026-12-28 확정으로 메인 화면에서 숨긴다(데이터는 challenge_excluded에 보관) */
+    Array.prototype.forEach.call(document.querySelectorAll('.chal-panel'), function (s) { s.hidden = true; });
+    var visEdu = (R.instructor || []).filter(function (x) { return !fbHas(x.id); }).length;
+    var valStable = window.RecUI.visibleStable().length;
+    var total = list.length + valStable + visEdu;
+    document.title = '취업 에이전트 | 공고 ' + total + '건 · ' + (R.as_of || '');
     /* 상단 고정 문구 — 데이터의 기준일·건수로 매번 채운다(오래된 날짜가 남지 않게) */
     var hm = document.getElementById('headMeta');
     if (hm) {
       var dm = String(R.as_of || '').match(/\d{4}-\d{2}-\d{2}/);
-      var visStable = (R.stable || []).filter(function (x) { return !fbHas(x.id); }).length;
-      hm.textContent = (dm ? '기준일 ' + dm[0] + ' · ' : '') + '안정권 ' + visStable + ' · 추천 ' + list.length +
-        ' · 교육 강사 ' + (R.instructor || []).length + ' · 번외·도전 ' + (R.challenge || []).length;
+      hm.textContent = (dm ? '기준일 ' + dm[0] + ' · ' : '') + '안정권 ' + valStable + ' · 추천 ' + list.length +
+        ' · 교육 강사 ' + visEdu;
     }
-    var sm = document.getElementById('stableMeta');
-    if (sm) sm.textContent = window.RecUI.visibleStable().length + '건 · 계약직 포함';
   }
 
   function fmtDate(iso) {
@@ -252,7 +247,8 @@
     } else cb();
   }
   function cardEl(id) {
-    return document.querySelector('.rec-card[data-rec-card="' + id + '"]') ||
+    return document.querySelector('.acc-item[data-acc-item="' + id + '"]') ||
+      document.querySelector('.rec-card[data-rec-card="' + id + '"]') ||
       document.querySelector('.stable-card[data-stable="' + id + '"]');
   }
 
@@ -283,6 +279,12 @@
     fbRemove(id);
     if (currentDetailId === id) openJobDetail(id);
     toast('되돌렸습니다 — 목록에 다시 올렸습니다');
+  }
+  /* 행의 원클릭 지원완료 표시(로컬 저장 job_agent_rec_state) — 상세 드로어의 '지원 검토/지원함'과 같은 값 */
+  function quickState(id, v) {
+    setRecState(id, v);
+    renderAll();
+    toast(recState()[id] === 'applied' ? '지원완료로 표시했습니다' : '지원완료 표시를 해제했습니다');
   }
 
   /* ================= 사유 선택 시트 ================= */
@@ -400,6 +402,8 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    var qs = t.closest('[data-quick-state]');
+    if (qs) { e.preventDefault(); e.stopPropagation(); quickState(qs.getAttribute('data-qid'), qs.getAttribute('data-quick-state')); return; }
     var sn = t.closest('[data-skip-now]');
     if (sn) { e.preventDefault(); e.stopPropagation(); markSkipped(sn.getAttribute('data-skip-now')); return; }
     var s = t.closest('[data-skip]');
@@ -510,7 +514,7 @@
 
   /* ================= 새 공고 요청 문구 복사 ================= */
   var REFRESH_TEXT = '[공고 새로 찾기] 취업 에이전트 대시보드(job-agent-dashboard) 공고를 오늘 날짜 기준으로 다시 찾아 데이터를 갱신해 줘.\n' +
-    '기준: 성남시 중원구 자택에서 대중교통 편도 90분 이내 · Figma 필수 제외 · 하드코딩 퍼블리셔 제외 · 경력 상한 있는 공고 제외 · 대기업·중견·강소기업은 안정권 섹션으로 분리.\n' +
+    '기준: 성남시 중원구 자택에서 대중교통 편도 90분 이내 · Figma 필수 제외 · 하드코딩 퍼블리셔 제외 · 경력 상한 있는 공고 제외 · 대기업·중견·강소기업만 추천(2026-12-28 확정) · 번외·도전 섹션 없음.\n' +
     '이미 마감·관심 없음 처리한 공고는 Supabase job_feedback 테이블 기준으로 빼고, 반복되는 관심 없음 사유는 제외 기준에 반영해 줘.\n' +
     '각 공고에 주요 업무·자격요건·근무조건·기업 규모(인원수 포함)·마감일을 담고, 사람인·잡코리아 원문 링크를 남겨 줘.';
   var refreshBtn = document.getElementById('btnRefresh');

@@ -1,4 +1,6 @@
-/* 안정권 기업·추천 공고 렌더링 공용 모듈 — 세 안이 같은 데이터·같은 배지·같은 공유 문구를 쓴다 */
+/* 취업 에이전트 렌더링 공용 모듈 — 2026-12-28 아코디언(접기/펼치기) 리스트형 개편
+   - index.html · gemini.html이 같은 데이터(window.REC_DATA)와 같은 배지·같은 공유 문구를 쓴다
+   - 활성: 안정권(대기업·중견·강소) · 일반 추천(대기업·중견·강소) · 교육 강사(대기업·중견·강소) — 번외·도전 섹션은 숨김 */
 (function () {
   var R = window.REC_DATA || { recs: [], stable: [], excluded: [], instructor: [], instructor_excluded: [], pipeline: {} };
 
@@ -44,6 +46,20 @@
     return s === '채용예정' ? 'is-upcoming' : s === '진행중' ? 'is-live' : s === '마감' ? 'is-closed' : 'is-open';
   }
   function isContract(t) { return /계약|파견|기간제|위촉/.test(t || ''); }
+  function sizeClass(s) {
+    var v = String(s || '');
+    if (/^대기업/.test(v)) return 'sz-big';
+    if (/중견/.test(v)) return 'sz-mid';
+    if (/강소/.test(v)) return 'sz-small';
+    return 'sz-other';
+  }
+  function sizeGroup(r) {
+    var v = String((r && r.size) || '');
+    if (/^대기업/.test(v)) return '대기업';
+    if (/중견/.test(v)) return '중견기업';
+    if (/강소/.test(v)) return '강소기업';
+    return '기타';
+  }
   function badges(r) {
     var out = [];
     /* 교육 강사 카드는 분야(cat)를 첫 배지로 쓴다 — 규모보다 강의 분야가 판단 기준이라서 */
@@ -179,7 +195,7 @@
       '</section>';
   }
 
-  /* ---------- 상세 ---------- */
+  /* ---------- 상세(드로어) ---------- */
   function detail(r) {
     var extras = (r.extra || []).map(function (e) {
       return '<div><dt>' + esc(e.k) + '</dt><dd>' + esc(e.v) + '</dd></div>';
@@ -211,162 +227,344 @@
     var t = String(r.deadline || '');
     return /\d{4}-\d{2}-\d{2}/.test(t) ? shortDate(t) + ' 마감' : t;
   }
-  /* 카드 하단 처리 버튼 — 관심 없음(원클릭 즉시 처리) · 사유 선택(시트) · 공고 마감 */
-  function cardActions(r) {
-    return '<div class="rc-btns">' +
-      '<button type="button" class="rc-btn rc-btn-now" data-skip-now="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 바로 관심 없음 처리 (사유 없이)">관심 없음</button>' +
-      '<button type="button" class="rc-btn rc-btn-reason" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">사유 선택</button>' +
-      '<button type="button" class="rc-btn" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
-      '</div>';
-  }
-  function card(r) {
-    var dd = dday(r);
-    return '<article class="rec-card" data-rec-card="' + esc(r.id) + '">' +
-      '<button type="button" class="rc-open" data-rec="' + esc(r.id) + '">' +
-      '<span class="rc-head"><b>' + esc(r.co) + '</b>' + (dd ? '<em class="rc-dday">' + esc(dd) + '</em>' : '') + '</span>' +
-      '<span class="rc-title">' + esc(r.title) + '</span>' +
-      badges(r) +
-      '<span class="rc-foot"><span class="rc-min">' + (r.min === 0 ? '재택' : esc(r.min) + '분') + '</span>' +
-      '<span class="rc-place">' + esc(r.region) + ' · ' + esc(shortDate(r.deadline)) + '</span></span>' +
-      '</button>' +
-      cardActions(r) +
-      '</article>';
-  }
 
   function exclList(arr) {
     return (arr || R.excluded || []).map(function (e) {
       return '<li><b>' + esc(e.co) + '</b> <span class="ex-title">' + esc(e.title) + '</span>' +
         (e.empType ? '<span class="ex-emp' + (isContract(e.empType) ? ' is-contract' : '') + '">' + esc(e.empType) + '</span>' : '') +
-        '<span class="ex-meta">' + esc(e.region) + ' · ' + esc(e.deadline) + (e.min ? ' · ' + esc(e.min) + '분' : '') + '</span>' +
+        '<span class="ex-meta">' + esc(e.region) + ' · ' + esc(e.deadline) + (e.min ? ' · ' + esc(e.min) + '분' : '') + (e.size ? ' · ' + esc(e.size) : '') + '</span>' +
         '<span class="ex-reason">' + esc(e.reason) + '</span>' +
         '<span class="ex-detail">' + esc(e.detail) + '</span></li>';
     }).join('');
   }
 
-  /* ---------- 안정권 기업 목록 ---------- */
-  var SFILTERS = [
-    { k: 'all', t: '전체' },
-    { k: '접수중', t: '접수중' },
-    { k: '진행중', t: '진행중' },
-    { k: '채용예정', t: '채용예정' },
-    { k: '계약직', t: '계약직' }
-  ];
-  var sfilter = 'all';
-  function pass(r) {
-    if (sfilter === 'all') return true;
-    if (sfilter === '계약직') return isContract(r.empType);
-    return r.status === sfilter;
-  }
-  /* 마감·관심 없음 처리된 공고는 목록에서 빼고 아래 처리 목록에서만 보여 준다 */
+  /* =====================================================================
+     2026-12-28 아코디언(접기/펼치기) 리스트형
+     ===================================================================== */
+  var ACC_OPEN = {};   /* id → true (펼침 상태 유지) */
+  var QUERY = '';      /* 상단 검색어 */
   var hiddenFn = function () { return false; };
-  function setHidden(fn) { hiddenFn = typeof fn === 'function' ? fn : hiddenFn; renderStable(); renderSections(); }
-  function visibleStable() {
-    return (R.stable || []).filter(function (r) { return !hiddenFn(r.id); });
-  }
-  function stableCard(r) {
-    var acts = r.status === '접수중'
-      ? '<div class="sc-acts">' +
-        '<button type="button" class="sc-act" data-skip-now="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 바로 관심 없음 처리 (사유 없이)">관심 없음</button>' +
-        '<button type="button" class="sc-act" data-skip="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 관심 없음 — 사유 선택">사유 선택</button>' +
-        '<button type="button" class="sc-act" data-closed="' + esc(r.id) + '" aria-label="' + esc(r.co) + ' 공고 마감 처리">공고 마감</button>' +
-        '</div>'
-      : '';
-    return '<article class="stable-card" data-stable="' + esc(r.id) + '" tabindex="0" role="button" aria-label="' + esc(r.co) + ' 상세">' +
-      '<div class="sc-top">' + badges(r) + '<span class="sc-dday">' + esc(dday(r) || '') + '</span></div>' +
-      '<h3 class="sc-co">' + esc(r.co) + '</h3>' +
-      '<p class="sc-title">' + esc(r.title) + '</p>' +
-      '<p class="sc-meta"><b>' + esc(r.min) + '분</b> · ' + esc(r.region) + (r.deadline ? ' · ' + esc(dl(r)) : '') + '</p>' +
-      '<div class="sc-foot"><span class="sc-stage">' + esc(r.stage || (r.emp || '')) + '</span>' +
-      '<button type="button" class="sc-share" data-share="' + esc(r.id) + '">AI 요청</button></div>' +
-      acts +
-      '</article>';
-  }
-  function renderStable() {
-    var wrap = document.getElementById('stableList');
-    var fwrap = document.getElementById('stableFilters');
-    if (!wrap || !fwrap) return;
-    var items = visibleStable();
-    fwrap.innerHTML = SFILTERS.map(function (f) {
-      var n = f.k === 'all' ? items.length : items.filter(function (r) {
-        return f.k === '계약직' ? isContract(r.empType) : r.status === f.k;
-      }).length;
-      return '<button type="button" class="stable-chip' + (sfilter === f.k ? ' on' : '') + '" data-sf="' + esc(f.k) + '">' +
-        esc(f.t) + '<i>' + n + '</i></button>';
-    }).join('');
-    var shown = items.filter(pass);
-    if (!shown.length) {
-      wrap.innerHTML = '<p class="stable-empty">' +
-        (sfilter === '채용예정'
-          ? '지금 확인된 채용예정 공고는 없습니다. 대기업 정기공채·상시 인재풀이 열리면 여기에 표시합니다.'
-          : '조건에 맞는 공고가 없습니다.') + '</p>';
-    } else {
-      wrap.innerHTML = shown.map(stableCard).join('');
-    }
-    Array.prototype.forEach.call(fwrap.querySelectorAll('[data-sf]'), function (b) {
-      b.addEventListener('click', function () { sfilter = b.getAttribute('data-sf'); renderStable(); });
-    });
-    Array.prototype.forEach.call(wrap.querySelectorAll('[data-stable]'), function (el) {
-      function open() { if (window.openJobDetail) window.openJobDetail(el.getAttribute('data-stable')); }
-      el.addEventListener('click', open);
-      el.addEventListener('keydown', function (e) {
-        if (e.target !== el) return;
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-      });
-    });
-  }
+  var FILTERS = {
+    stable: { size: 'all', track: 'all' },
+    recs: { size: 'all', track: 'all' },
+    instructor: { size: 'all', cat: 'all' }
+  };
+  var SIZE_OPTS = [{ k: 'all', t: '전체' }, { k: '대기업', t: '대기업' }, { k: '중견기업', t: '중견기업' }, { k: '강소기업', t: '강소기업' }];
+  var TRACK_OPTS = [{ k: 'all', t: '전체' }, { k: '접수중', t: '접수중' }, { k: '진행중', t: '진행중' }, { k: '채용예정', t: '채용예정' }, { k: '정규직', t: '정규직' }, { k: '계약직', t: '계약직' }, { k: '파견', t: '파견' }];
+  var EDU_CAT_OPTS = [{ k: 'all', t: '전체' }, { k: '기업·HRD', t: '기업·HRD' }, { k: '학원·직업훈련', t: '학원·직업훈련' }, { k: 'AI·PPT', t: 'AI·PPT' }, { k: 'freelance', t: '프리랜서·위촉' }];
 
-  /* ---------- 교육 강사(A) · 번외 도전(B) 목록 ---------- */
-  var SECTIONS = [
+  var LISTS = [
     {
-      key: 'instructor', grid: 'eduGrid', filters: 'eduFilters', meta: 'eduMeta', excl: 'eduExcl',
-      excludedKey: 'instructor_excluded',
-      metaSuffix: '건 · 사람인·잡코리아 원문 검증 · 편도 90분 이내',
-      empty: '조건에 맞는 교육 강사 공고가 없습니다.',
-      chips: [{ k: 'all', t: '전체' }, { k: '기업·HRD', t: '기업·HRD' }, { k: '학원·직업훈련', t: '학원·직업훈련' }, { k: 'AI·PPT', t: 'AI·PPT' }, { k: 'freelance', t: '프리랜서·위촉' }]
+      key: 'stable', kind: 'std', container: 'stableList', filters: 'stableFilters', meta: 'stableMeta',
+      metaSuffix: '건 · 대기업·중견·강소기업', empty: '조건에 맞는 공고가 없습니다.'
     },
     {
-      key: 'challenge', grid: 'chalGrid', filters: 'chalFilters', meta: 'chalMeta', excl: 'chalExcl',
-      excludedKey: 'challenge_excluded',
-      metaSuffix: '건 · 도전 트랙 · 편도 90분 이내 (재택 병행 예외 포함)',
-      empty: '조건에 맞는 도전 공고가 없습니다.',
-      chips: [{ k: 'all', t: '전체' }, { k: '아트디렉터', t: '아트디렉터' }, { k: '교육·기획', t: '교육·기획' }, { k: 'freelance', t: '프리랜서·위촉' }]
+      key: 'recs', kind: 'std', container: 'recGrid', filters: 'recFilters', meta: null,
+      empty: '조건에 맞는 공고가 없습니다.'
+    },
+    {
+      key: 'instructor', kind: 'edu', container: 'eduGrid', filters: 'eduFilters', meta: 'eduMeta', excl: 'eduExcl',
+      excludedKey: 'instructor_excluded', metaSuffix: '건 · 대기업·중견·강소기업 · 편도 90분 이내',
+      empty: '조건에 맞는 교육 강사 공고가 없습니다.'
     }
   ];
-  var sfilterState = {};
-  function spass(r, f) {
-    if (!f || f === 'all') return true;
-    if (f === 'freelance') return /프리랜서|위촉/.test(r.empType || '');
-    return r.sec === f;
+  var LIST_MAP = {};
+  LISTS.forEach(function (c) { LIST_MAP[c.key] = c; });
+
+  function isApplied(id) {
+    try {
+      var s = JSON.parse(localStorage.getItem('job_agent_rec_state') || '{}');
+      return s[id] === 'applied';
+    } catch (e) { return false; }
   }
-  function renderSection(cfg) {
-    var wrap = document.getElementById(cfg.grid);
+
+  /* 툴 언급 추출 — 담당업무·자격요건·우대사항에서 */
+  function toolNames(r) {
+    var hay = (r.duties || []).concat(r.req || []).concat(r.prefer || []).join(' ');
+    var map = [
+      ['Photoshop', /Photoshop|포토샵/i], ['Illustrator', /Illustrator|일러스트레이터/i], ['InDesign', /InDesign|인디자인/i],
+      ['Figma', /Figma/i], ['Adobe XD', /Adobe\s*XD/i], ['Premiere Pro', /Premiere/i],
+      ['After Effects', /After\s*Effects|애프터이펙트/i], ['PowerPoint', /PowerPoint|PPT|파워포인트/i],
+      ['Lightroom', /Lightroom/i], ['Blender', /Blender/i], ['Cinema 4D', /Cinema\s*4D/i]
+    ];
+    var out = [];
+    map.forEach(function (m) { if (m[1].test(hay)) out.push(m[0]); });
+    return out;
+  }
+  function figmaLine(r) {
+    var c = (r.checks || []).filter(function (x) { return /Figma/i.test(x.k || ''); })[0];
+    if (c) return c.v;
+    var hay = (r.req || []).concat(r.prefer || [], r.duties || []).join(' ');
+    if (/Figma/i.test(hay)) return '자격요건에 Figma 언급 있음 — 원문 확인';
+    return '공고에 Figma 언급 없음';
+  }
+
+  function asec(title, arr) {
+    if (!arr || !arr.length) return '';
+    return '<section class="acc-sec"><h4>' + esc(title) + '</h4>' + ul(arr) + '</section>';
+  }
+
+  function commuteBlock(r) {
+    var head;
+    if (r.min === 0) head = '재택근무 — 출근 없음';
+    else if (r.min != null) head = '편도 ' + r.min + '분' + (r.km ? ' · ' + r.km + 'km' : '');
+    else head = '통근 시간 미표기';
+    var sub = [];
+    if (r.min > 0 && r.min <= 90) sub.push('90분 기준 대비 ' + (90 - r.min) + '분 여유');
+    if (r.dep && r.arr) sub.push(r.dep + ' 출발 → ' + r.arr + ' 도착');
+    var route = (r.route && r.route.length)
+      ? '<ol class="acc-route">' + r.route.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '';
+    return '<p class="acc-commute"><b>' + esc(head) + '</b>' + (sub.length ? ' · ' + esc(sub.join(' · ')) : '') + '</p>' +
+      (r.addr ? '<p class="acc-addr">' + esc(r.addr) + '</p>' : '') +
+      (r.access ? '<p class="acc-muted">' + esc(r.access) + '</p>' : '') + route;
+  }
+
+  function accBody(r) {
+    var fig = figmaLine(r);
+    var tools = toolNames(r);
+    /* Figma가 필수·요구가 아니면('명시 없음' 등) 툴 칩에서 뺀다 — 자격요건 문장에 'Figma 필수 표기 없음'이 있어도 툴로 세지 않게 */
+    if (/없음|아님|우대|명시 없음/.test(fig)) tools = tools.filter(function (t) { return t !== 'Figma'; });
+    var payRows = [
+      ['고용형태', r.emp || r.empType], ['상태', r.status], ['진행', r.stage],
+      ['경력', r.career], ['학력', r.edu], ['급여·처우', r.pay], ['근무시간', r.hours]
+    ];
+    var kvHtml = '<dl class="acc-kv">' + payRows.filter(function (x) { return x[1]; }).map(function (x) {
+      return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>';
+    }).join('') + '</dl>';
+    if (!r.pay) kvHtml += '<p class="acc-muted">급여 미표기 — 원문 공고에서 확인</p>';
+
+    var parts = [];
+    parts.push(asec('핵심 담당업무', r.duties) || '<section class="acc-sec"><h4>핵심 담당업무</h4><p class="acc-muted">공고 요약에 담당업무 미표기 — 원문 확인</p></section>');
+
+    parts.push('<section class="acc-sec"><h4>자격요건 · 우대</h4>' +
+      (r.req && r.req.length ? ul(r.req) : '<p class="acc-muted">자격요건 미표기 — 원문 확인</p>') +
+      (r.prefer && r.prefer.length ? '<p class="acc-sub">우대사항</p>' + ul(r.prefer) : '') +
+      '</section>');
+
+    parts.push('<section class="acc-sec"><h4>툴 · Figma 여부</h4>' +
+      '<p class="acc-figma"><b>Figma</b> ' + esc(fig) + '</p>' +
+      (tools.length
+        ? '<div class="acc-tools">' + tools.map(function (t) { return '<span class="acc-tool">' + esc(t) + '</span>'; }).join('') + '</div>'
+        : '<p class="acc-muted">공고에 툴 언급 없음</p>') +
+      '</section>');
+
+    parts.push('<section class="acc-sec"><h4>연봉 · 처우</h4>' + kvHtml + '</section>');
+
+    parts.push('<section class="acc-sec"><h4>근무지 · 통근</h4>' +
+      (r.region ? '<p class="acc-region">' + esc(r.region) + '</p>' : '') +
+      commuteBlock(r) + '</section>');
+
+    parts.push('<section class="acc-sec acc-sec-wide"><h4>추천 이유 · 유의사항</h4>' +
+      (r.fit ? '<p class="acc-fit">' + esc(r.fit) + '</p>' : '') +
+      (r.notes && r.notes.length ? '<ul class="acc-notes">' + r.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+      '</section>');
+
+    return '<div class="acc-grid">' + parts.join('') + '</div>' + accFoot(r);
+  }
+
+  function accFoot(r) {
+    var canAct = !r.status || r.status === '접수중';
+    var link = r.url
+      ? '<a class="acc-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">원문 공고 열기 ↗</a>'
+      : '<span class="acc-nolink">원문 링크 없음 — 지원 사이트(한화인 등)에서 확인</span>';
+    var acts = '<div class="acc-body-acts">' +
+      '<button type="button" data-rec-open="' + esc(r.id) + '">상세 보기</button>' +
+      (canAct
+        ? '<button type="button" data-skip-now="' + esc(r.id) + '">관심 없음</button>' +
+          '<button type="button" data-skip="' + esc(r.id) + '">사유 선택</button>' +
+          '<button type="button" data-closed="' + esc(r.id) + '">공고 마감</button>'
+        : '') +
+      '<button type="button" data-share="' + esc(r.id) + '">AI 요청 공유</button>' +
+      '</div>';
+    return '<div class="acc-body-foot">' + link + acts + '</div>';
+  }
+
+  function accBadges(r) {
+    var out = '<span class="jb jb-size ' + sizeClass(r.size) + '" title="' + esc(r.sizeNote || '') + '">' + esc(r.size || '규모 미확인') + '</span>';
+    if (r.kind === 'edu' && r.cat) out += '<span class="jb jb-cat">' + esc(r.cat) + '</span>';
+    if (r.empType) out += '<span class="jb jb-emp' + (isContract(r.empType) ? ' is-contract' : '') + '">' + esc(r.empType) + '</span>';
+    if (r.status) out += '<span class="jb jb-state ' + statusClass(r.status) + '">' + esc(r.status) + '</span>';
+    return out;
+  }
+
+  function rowActs(r) {
+    if (r.status && r.status !== '접수중') return '';
+    var applied = isApplied(r.id);
+    return '<div class="acc-row-acts">' +
+      '<button type="button" class="acc-act acc-act-apply' + (applied ? ' on' : '') + '" data-quick-state="applied" data-qid="' + esc(r.id) + '" aria-pressed="' + (applied ? 'true' : 'false') + '">' + (applied ? '✓ 지원완료' : '지원완료') + '</button>' +
+      '<button type="button" class="acc-act acc-act-skip" data-skip-now="' + esc(r.id) + '">관심 없음</button>' +
+      '<button type="button" class="acc-act acc-act-close" data-closed="' + esc(r.id) + '">마감</button>' +
+      '</div>';
+  }
+
+  function accItem(r) {
+    var id = esc(r.id);
+    var open = !!ACC_OPEN[r.id];
+    var dd = dday(r);
+    var m = String(r.deadline || '').match(/\d{4}-(\d{2})-(\d{2})/);
+    var dlTxt = m ? m[1] + '-' + m[2] + ' 마감' : '';
+    var facts = '<span class="acc-dday' + (dd === '마감' ? ' is-over' : '') + '">' + esc(dd || (r.deadline || '마감일 미표기')) + '</span>' +
+      (dlTxt && dd && /^D-/.test(dd) ? '<span class="acc-deadline">' + esc(dlTxt) + '</span>' : '') +
+      '<span class="acc-min">' + (r.min === 0 ? '재택' : (r.min != null ? esc(r.min) + '분' : '통근 미표기')) + '</span>' +
+      (r.status && r.status !== '접수중' && r.stage ? '<span class="acc-stage">' + esc(r.stage) + '</span>' : '');
+    return '<article class="acc-item' + (open ? ' open' : '') + '" data-acc-item="' + id + '">' +
+      '<div class="acc-row">' +
+        '<button type="button" class="acc-toggle" data-acc-toggle="' + id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="acc-body-' + id + '">' +
+          '<span class="acc-badges">' + accBadges(r) + '</span>' +
+          '<span class="acc-main"><b class="acc-co">' + esc(r.co) + '</b><span class="acc-title">' + esc(r.title) + '</span></span>' +
+          '<span class="acc-facts">' + facts + '</span>' +
+          '<span class="acc-caret" aria-hidden="true">▾</span>' +
+        '</button>' +
+        rowActs(r) +
+      '</div>' +
+      '<div class="acc-body" id="acc-body-' + id + '"' + (open ? '' : ' hidden') + '>' + accBody(r) + '</div>' +
+      '</article>';
+  }
+
+  /* ---------- 필터·검색 ---------- */
+  function matchTrack(r, k) {
+    if (k === '접수중' || k === '진행중' || k === '채용예정') return r.status === k;
+    if (k === '정규직') return /정규/.test(r.empType || '');
+    if (k === '파견') return /파견/.test(r.empType || '');
+    if (k === '계약직') return isContract(r.empType || '');
+    return true;
+  }
+  function matchCat(r, k) {
+    if (k === 'freelance') return /프리랜서|위촉/.test(r.empType || '');
+    return r.sec === k;
+  }
+  function matchQuery(r) {
+    if (!QUERY) return true;
+    var hay = [r.co, r.title, r.region, r.size, (r.duties || []).join(' '), (r.req || []).join(' '), (r.prefer || []).join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(QUERY.toLowerCase()) >= 0;
+  }
+  function passFilter(cfg, r, ignoreDim) {
+    var st = FILTERS[cfg.key] || {};
+    if (ignoreDim !== 'size' && st.size && st.size !== 'all' && sizeGroup(r) !== st.size) return false;
+    if (cfg.kind === 'edu') {
+      if (ignoreDim !== 'cat' && st.cat && st.cat !== 'all' && !matchCat(r, st.cat)) return false;
+    } else if (ignoreDim !== 'track' && st.track && st.track !== 'all' && !matchTrack(r, st.track)) return false;
+    return matchQuery(r);
+  }
+  function chip(cfg, dim, opt, active, n) {
+    return '<button type="button" class="stable-chip' + (active ? ' on' : '') + '" data-acc-f="' + esc(dim) + '" data-acc-key="' + esc(cfg.key) + '" data-acc-val="' + esc(opt.k) + '">' +
+      esc(opt.t) + '<i>' + n + '</i></button>';
+  }
+  function filterBar(cfg, items) {
+    var st = FILTERS[cfg.key] || {};
+    var html = '<div class="acc-frow" role="group" aria-label="기업 규모 필터"><span class="acc-flabel">규모</span>' +
+      SIZE_OPTS.map(function (o) {
+        var n = items.filter(function (r) { return passFilter(cfg, r, 'size') && (o.k === 'all' || sizeGroup(r) === o.k); }).length;
+        return chip(cfg, 'size', o, (st.size || 'all') === o.k, n);
+      }).join('') + '</div>';
+    if (cfg.kind === 'edu') {
+      html += '<div class="acc-frow" role="group" aria-label="교육 강사 분야 필터"><span class="acc-flabel">분야</span>' +
+        EDU_CAT_OPTS.map(function (o) {
+          var n = items.filter(function (r) { return passFilter(cfg, r, 'cat') && (o.k === 'all' || matchCat(r, o.k)); }).length;
+          return chip(cfg, 'cat', o, (st.cat || 'all') === o.k, n);
+        }).join('') + '</div>';
+    } else {
+      html += '<div class="acc-frow" role="group" aria-label="상태·트랙 필터"><span class="acc-flabel">상태·트랙</span>' +
+        TRACK_OPTS.map(function (o) {
+          var n = items.filter(function (r) { return passFilter(cfg, r, 'track') && (o.k === 'all' || matchTrack(r, o.k)); }).length;
+          return chip(cfg, 'track', o, (st.track || 'all') === o.k, n);
+        }).join('') + '</div>';
+    }
+    return html;
+  }
+
+  function renderList(key) {
+    var cfg = LIST_MAP[key];
+    if (!cfg) return;
+    var wrap = document.getElementById(cfg.container);
     if (!wrap) return;
     var items = (R[cfg.key] || []).filter(function (r) { return !hiddenFn(r.id); });
-    var cur = sfilterState[cfg.key] || 'all';
     var fwrap = document.getElementById(cfg.filters);
-    if (fwrap) {
-      fwrap.innerHTML = cfg.chips.map(function (f) {
-        var n = items.filter(function (r) { return spass(r, f.k); }).length;
-        return '<button type="button" class="stable-chip' + (cur === f.k ? ' on' : '') + '" data-sf="' + esc(f.k) + '" data-sec="' + esc(cfg.key) + '">' +
-          esc(f.t) + '<i>' + n + '</i></button>';
-      }).join('');
-      Array.prototype.forEach.call(fwrap.querySelectorAll('[data-sf]'), function (b) {
-        b.addEventListener('click', function () { sfilterState[cfg.key] = b.getAttribute('data-sf'); renderSection(cfg); });
-      });
+    if (fwrap) fwrap.innerHTML = filterBar(cfg, items);
+    var shown = items.filter(function (r) { return passFilter(cfg, r); });
+    wrap.innerHTML = shown.length ? shown.map(accItem).join('') : '<p class="stable-empty">' + esc(cfg.empty) + '</p>';
+    if (cfg.meta) {
+      var meta = document.getElementById(cfg.meta);
+      if (meta) meta.textContent = items.length + cfg.metaSuffix;
     }
-    var shown = items.filter(function (r) { return spass(r, cur); });
-    wrap.innerHTML = shown.length ? shown.map(card).join('') : '<p class="stable-empty">' + esc(cfg.empty) + '</p>';
-    Array.prototype.forEach.call(wrap.querySelectorAll('.rc-open'), function (b) {
-      b.addEventListener('click', function () {
-        if (window.openJobDetail) window.openJobDetail(b.getAttribute('data-rec'));
-      });
-    });
-    var meta = document.getElementById(cfg.meta);
-    if (meta) meta.textContent = items.length + cfg.metaSuffix;
-    var ex = document.getElementById(cfg.excl);
-    if (ex) ex.innerHTML = exclList(R[cfg.excludedKey] || []);
+    if (cfg.excl) {
+      var ex = document.getElementById(cfg.excl);
+      if (ex) ex.innerHTML = exclList(R[cfg.excludedKey] || []);
+    }
+    syncExpandAll();
   }
-  function renderSections() { SECTIONS.forEach(renderSection); }
+  function renderStable() { renderList('stable'); }
+  function renderRecs() { renderList('recs'); }
+  function renderSections() { renderList('instructor'); hideChallenge(); }
+
+  function hideChallenge() {
+    /* 번외·도전 섹션은 활성 화면에서 절대 노출하지 않는다(2026-12-28 확정) */
+    var secs = document.querySelectorAll('.chal-panel');
+    Array.prototype.forEach.call(secs, function (s) { s.hidden = true; });
+  }
+
+  /* ---------- 펼치기/접기 ---------- */
+  function allAccItems() { return Array.prototype.slice.call(document.querySelectorAll('.acc-item')); }
+  function applyOpen(el) {
+    var id = el.getAttribute('data-acc-item');
+    var open = !!ACC_OPEN[id];
+    el.classList.toggle('open', open);
+    var b = el.querySelector('.acc-body'); if (b) b.hidden = !open;
+    var t = el.querySelector('.acc-toggle'); if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function syncExpandAll() {
+    var btn = document.getElementById('btnExpandAll');
+    if (!btn) return;
+    var items = allAccItems();
+    if (!items.length) { btn.hidden = true; return; }
+    btn.hidden = false;
+    var allOpen = items.every(function (el) { return !!ACC_OPEN[el.getAttribute('data-acc-item')]; });
+    btn.textContent = allOpen ? '모두 접기' : '모두 펼치기';
+    btn.setAttribute('aria-pressed', allOpen ? 'true' : 'false');
+  }
+  function toggleAcc(id) {
+    if (ACC_OPEN[id]) delete ACC_OPEN[id]; else ACC_OPEN[id] = true;
+    var el = null;
+    var items = allAccItems();
+    for (var i = 0; i < items.length; i++) if (items[i].getAttribute('data-acc-item') === id) { el = items[i]; break; }
+    if (el) applyOpen(el);
+    syncExpandAll();
+  }
+  function toggleAllAcc() {
+    var items = allAccItems();
+    if (!items.length) return;
+    var allOpen = items.every(function (el) { return !!ACC_OPEN[el.getAttribute('data-acc-item')]; });
+    items.forEach(function (el) {
+      var id = el.getAttribute('data-acc-item');
+      if (allOpen) delete ACC_OPEN[id]; else ACC_OPEN[id] = true;
+      applyOpen(el);
+    });
+    syncExpandAll();
+  }
+
+  function setHidden(fn) {
+    hiddenFn = typeof fn === 'function' ? fn : hiddenFn;
+    renderList('stable'); renderList('recs'); renderList('instructor');
+  }
+
+  /* 문서 단위 클릭 위임 — 펼치기·필터·상세 보기·모두 펼치기 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var fb = t.closest('[data-acc-f]');
+    if (fb) {
+      e.preventDefault();
+      var k = fb.getAttribute('data-acc-key');
+      var dim = fb.getAttribute('data-acc-f');
+      if (FILTERS[k]) { FILTERS[k][dim] = fb.getAttribute('data-acc-val'); renderList(k); }
+      return;
+    }
+    var tg = t.closest('[data-acc-toggle]');
+    if (tg) { e.preventDefault(); toggleAcc(tg.getAttribute('data-acc-toggle')); return; }
+    var ro = t.closest('[data-rec-open]');
+    if (ro) { e.preventDefault(); e.stopPropagation(); if (window.openJobDetail) window.openJobDetail(ro.getAttribute('data-rec-open')); return; }
+    if (t.closest('#btnExpandAll')) { e.preventDefault(); toggleAllAcc(); return; }
+  });
 
   /* 공유 클릭은 문서 단위로 한 번만 처리 */
   document.addEventListener('click', function (e) {
@@ -377,17 +575,25 @@
   }, true);
 
   window.RecUI = {
-    data: R, esc: esc, detail: detail, card: card, cardActions: cardActions, exclList: exclList, ul: ul, sec: sec, kv: kv,
+    data: R, esc: esc, detail: detail, exclList: exclList, ul: ul, sec: sec, kv: kv,
     cleanCo: cleanCo, repLinks: repLinks,
     badges: badges, dday: dday, find: find, share: share, shareText: shareText, toast: toast,
-    renderStable: renderStable, setHidden: setHidden, visibleStable: visibleStable,
+    renderStable: renderStable, renderRecs: renderRecs, setHidden: setHidden, visibleStable: visibleStable,
     renderEdu: renderSections, renderSections: renderSections
   };
+  function visibleStable() { return (R.stable || []).filter(function (r) { return !hiddenFn(r.id); }); }
 
   function boot() {
-    renderStable(); renderSections();
+    renderStable(); renderRecs(); renderSections();
     var rx = document.getElementById('recExcl');
     if (rx) rx.innerHTML = exclList(R.excluded || []);
+    var inp = document.getElementById('accSearch');
+    if (inp) inp.addEventListener('input', function () {
+      QUERY = inp.value.trim();
+      renderList('stable'); renderList('recs'); renderList('instructor');
+    });
+    hideChallenge();
+    syncExpandAll();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
